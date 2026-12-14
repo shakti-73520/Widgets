@@ -52,6 +52,12 @@ object WidgetFontCache {
 
     fun displayFont(theme: WidgetTheme): Typeface = when (theme) {
         WidgetTheme.ROYAL_HELM -> fredoka ?: Typeface.SANS_SERIF
+        WidgetTheme.CLOUD_PLUSH -> fredoka ?: Typeface.SANS_SERIF
+        WidgetTheme.RETRO_CARTRIDGE -> jetbrainsMono ?: Typeface.MONOSPACE
+        WidgetTheme.VEDIC_BRASS -> cinzel ?: Typeface.SERIF
+        WidgetTheme.KYOTO_MATCHA -> playfair ?: Typeface.SERIF
+        WidgetTheme.TACTILE_MECHANICAL -> spaceGrotesk ?: Typeface.SANS_SERIF
+        WidgetTheme.LIQUID_GLASS -> plusJakarta ?: Typeface.SANS_SERIF
         WidgetTheme.HOROLOGIUM -> cinzel ?: Typeface.SERIF
         WidgetTheme.OBSIDIAN_CHRONO -> spaceGrotesk ?: Typeface.SANS_SERIF
         WidgetTheme.KYOTO_CERAMIC -> playfair ?: Typeface.SERIF
@@ -132,6 +138,14 @@ object WidgetSurfacePainter {
         if (theme == WidgetTheme.ROYAL_HELM) {
             return drawRoyalHelmChassis(context, canvas, width, height, config, hideRoyalCrown = hideRoyalCrown)
         }
+        ThemeWorldChassisPainter.drawWorldChassisOrNull(
+            canvas = canvas,
+            width = width,
+            height = height,
+            theme = theme,
+            config = config,
+            compactDock = hideRoyalCrown
+        )?.let { return it }
 
         val minDim = min(width, height)
         val pad = if (hideRoyalCrown) {
@@ -557,7 +571,13 @@ object WidgetSurfacePainter {
     ) {
         val minDim = min(rect.width(), rect.height())
         when (theme) {
-            WidgetTheme.ROYAL_HELM -> Unit
+            WidgetTheme.ROYAL_HELM,
+            WidgetTheme.CLOUD_PLUSH,
+            WidgetTheme.RETRO_CARTRIDGE,
+            WidgetTheme.VEDIC_BRASS,
+            WidgetTheme.KYOTO_MATCHA,
+            WidgetTheme.TACTILE_MECHANICAL,
+            WidgetTheme.LIQUID_GLASS -> Unit
             WidgetTheme.HOROLOGIUM -> {
                 val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     style = Paint.Style.STROKE
@@ -746,7 +766,13 @@ object WidgetSurfacePainter {
         val inset = bezel * 1.45f
 
         when (theme) {
-            WidgetTheme.ROYAL_HELM -> Unit
+            WidgetTheme.ROYAL_HELM,
+            WidgetTheme.CLOUD_PLUSH,
+            WidgetTheme.RETRO_CARTRIDGE,
+            WidgetTheme.VEDIC_BRASS,
+            WidgetTheme.KYOTO_MATCHA,
+            WidgetTheme.TACTILE_MECHANICAL,
+            WidgetTheme.LIQUID_GLASS -> Unit
             WidgetTheme.HOROLOGIUM, WidgetTheme.BOTANICA_COPPER -> {
                 val corners = listOf(
                     inner.left + inset * 0.55f to inner.top + inset * 0.55f,
@@ -878,6 +904,21 @@ object WidgetSurfacePainter {
         val resolvedTypeface = if (bold) Typeface.create(typeface, Typeface.BOLD) else typeface
         if (theme == WidgetTheme.ROYAL_HELM && textSize >= 32f && color == theme.primaryInk) {
             drawRoyal3DChocolateText(canvas, text, x, baselineY, textSize, resolvedTypeface, align, letterSpacing)
+            return
+        }
+        if (ThemeWorldChassisPainter.drawWorldHeroTextOrNull(
+                canvas = canvas,
+                text = text,
+                x = x,
+                baselineY = baselineY,
+                textSize = textSize,
+                typeface = resolvedTypeface,
+                color = color,
+                theme = theme,
+                align = align,
+                letterSpacing = letterSpacing
+            )
+        ) {
             return
         }
 

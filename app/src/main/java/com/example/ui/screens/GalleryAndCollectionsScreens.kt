@@ -101,34 +101,32 @@ fun GalleryScreen(
                 AtelierHeroBanner(state = state)
             }
 
-            // Unified 2-Theme Selector; Atelier Classic color finishes appear ONLY when Atelier Classic is active
+            // Horizontal Theme World Selector; Atelier Classic color finishes appear ONLY when Atelier Classic is active
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "THEME STYLE",
+                        text = "THEME WORLDS (${ThemeFamily.entries.size})",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 20.dp)
                     )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp),
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 20.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        ThemeFamily.entries.forEach { family ->
+                        items(ThemeFamily.entries, key = { it.id }) { family ->
                             val selected = state.activeGlobalTheme.family == family
-                            val previewTheme = if (family == ThemeFamily.ROYAL_HELM) {
-                                WidgetTheme.ROYAL_HELM
-                            } else {
+                            val previewTheme = if (family == ThemeFamily.ATELIER_CLASSIC) {
                                 state.lastAtelierClassicTheme
+                            } else {
+                                family.defaultTheme()
                             }
                             ThemeFamilySelectorCard(
                                 family = family,
                                 previewTheme = previewTheme,
                                 selected = selected,
                                 onClick = { onSelectThemeFamily(family) },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.width(184.dp)
                             )
                         }
                     }
@@ -570,12 +568,12 @@ fun CollectionsLookbookScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Distinct Sculpted Themes",
+                        text = "8 Sculpted Theme Worlds",
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Each theme is a distinct architectural world. Open Atelier Classic below to switch between its 6 color finishes.",
+                        text = "Each Theme World has its own 3D tactile widget chassis, matching Sanskrit Shloka plaque in Custom, and sculpted-dock wallpaper in Walls.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -583,10 +581,10 @@ fun CollectionsLookbookScreen(
             }
 
             items(ThemeFamily.entries, key = { it.id }) { family ->
-                val activeThemeForFamily = if (family == ThemeFamily.ROYAL_HELM) {
-                    WidgetTheme.ROYAL_HELM
-                } else {
+                val activeThemeForFamily = if (family == ThemeFamily.ATELIER_CLASSIC) {
                     state.lastAtelierClassicTheme
+                } else {
+                    family.defaultTheme()
                 }
                 val isSelectedFamily = state.activeGlobalTheme.family == family
 

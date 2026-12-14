@@ -289,14 +289,17 @@ object UserCustomWidgetStore {
     }
 
     fun loadBuiltInBitmap(context: Context, item: CustomStaticWidget): Bitmap? {
-        val resId = when (item) {
-            CustomStaticWidget.BHAGAVAD_GITA_6_5 -> R.drawable.widget_custom_gita_6_5
+        if (item == CustomStaticWidget.BHAGAVAD_GITA_6_5) {
+            val opts = BitmapFactory.Options().apply {
+                inScaled = false
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            return BitmapFactory.decodeResource(context.resources, R.drawable.widget_custom_gita_6_5, opts)
         }
-        val opts = BitmapFactory.Options().apply {
-            inScaled = false
-            inPreferredConfig = Bitmap.Config.ARGB_8888
-        }
-        return BitmapFactory.decodeResource(context.resources, resId, opts)
+        val rendered = com.example.widget.render.ShlokaPlaqueRenderer.getOrRenderBuiltInPlaque(context, item)
+            ?: return null
+        // Return an independent copy so callers that recycle their bitmap never recycle the renderer cache!
+        return rendered.copy(Bitmap.Config.ARGB_8888, false)
     }
 
     fun loadSourceBitmapById(context: Context, customId: String): Bitmap? {

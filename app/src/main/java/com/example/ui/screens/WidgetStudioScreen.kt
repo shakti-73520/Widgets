@@ -566,33 +566,32 @@ fun WidgetStudioScreen(
                     }
                 }
 
-                // Unified Theme Family Selector + Inline Color Finish for Atelier Classic
+                // Unified Theme World Selector + Inline Color Finish for Atelier Classic
                 item {
-                    StudioSectionCard(title = "THEME STYLE") {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
+                    StudioSectionCard(title = "THEME WORLD") {
+                        LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            ThemeFamily.entries.forEach { family ->
+                            items(ThemeFamily.entries, key = { it.id }) { family ->
                                 val selected = config.theme.family == family
-                                val swatchTheme = if (family == ThemeFamily.ROYAL_HELM) {
-                                    WidgetTheme.ROYAL_HELM
-                                } else {
+                                val swatchTheme = if (family == ThemeFamily.ATELIER_CLASSIC) {
                                     rememberedClassicFinish
+                                } else {
+                                    family.defaultTheme()
                                 }
                                 ThemeFamilySelectorCard(
                                     family = family,
                                     previewTheme = swatchTheme,
                                     selected = selected,
                                     onClick = {
-                                        val nextTheme = if (family == ThemeFamily.ROYAL_HELM) {
-                                            WidgetTheme.ROYAL_HELM
-                                        } else {
+                                        val nextTheme = if (family == ThemeFamily.ATELIER_CLASSIC) {
                                             rememberedClassicFinish
+                                        } else {
+                                            family.defaultTheme()
                                         }
                                         onConfigChange { it.copy(theme = nextTheme) }
                                     },
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier.width(176.dp)
                                 )
                             }
                         }

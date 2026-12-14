@@ -176,6 +176,48 @@ enum class ThemeFamily(
         badge = "SIGNATURE 3D",
         supportsColorPalette = false
     ),
+    CLOUD_PLUSH(
+        id = "cloud_plush_family",
+        title = "Cloud Plush",
+        subtitle = "3D puffy quilted marshmallow cushion bezel, stitched pastel piping & satin-gold corner stars.",
+        badge = "3D FLUFFY PLUSH",
+        supportsColorPalette = false
+    ),
+    RETRO_CARTRIDGE(
+        id = "retro_cartridge_family",
+        title = "Retro Cartridge",
+        subtitle = "Tactile 16-bit handheld matte shell, stepped pixel bevels, glowing emerald LED & backlit olive LCD.",
+        badge = "16-BIT HANDHELD",
+        supportsColorPalette = false
+    ),
+    VEDIC_BRASS(
+        id = "vedic_brass_family",
+        title = "Vedic Brass",
+        subtitle = "Hand-carved warm teak sandalwood frame, hammered antique temple brass brackets & palm-leaf parchment.",
+        badge = "TEMPLE HERITAGE",
+        supportsColorPalette = false
+    ),
+    KYOTO_MATCHA(
+        id = "kyoto_matcha_family",
+        title = "Kyoto Matcha",
+        subtitle = "Kiln-speckled glazed stoneware ceramic, brushed bamboo side rails, washi face & vermilion Hanko seal.",
+        badge = "WABI-SABI CERAMIC",
+        supportsColorPalette = false
+    ),
+    TACTILE_MECHANICAL(
+        id = "tactile_mechanical_family",
+        title = "Tactile Titanium",
+        subtitle = "CNC-machined brushed gunmetal aluminum, 4 hex socket bolts, knurled amber roller & smoked OLED glass.",
+        badge = "CNC ANODIZED",
+        supportsColorPalette = false
+    ),
+    LIQUID_GLASS(
+        id = "liquid_glass_family",
+        title = "Liquid Crystal",
+        subtitle = "Thick 3D beveled refractive acrylic slab, luminous specular prism rim & frosted aurora depth.",
+        badge = "3D REFRACTIVE",
+        supportsColorPalette = false
+    ),
     ATELIER_CLASSIC(
         id = "atelier_classic_family",
         title = "Atelier Classic",
@@ -186,6 +228,12 @@ enum class ThemeFamily(
 
     fun themes(): List<WidgetTheme> = when (this) {
         ROYAL_HELM -> listOf(WidgetTheme.ROYAL_HELM)
+        CLOUD_PLUSH -> listOf(WidgetTheme.CLOUD_PLUSH)
+        RETRO_CARTRIDGE -> listOf(WidgetTheme.RETRO_CARTRIDGE)
+        VEDIC_BRASS -> listOf(WidgetTheme.VEDIC_BRASS)
+        KYOTO_MATCHA -> listOf(WidgetTheme.KYOTO_MATCHA)
+        TACTILE_MECHANICAL -> listOf(WidgetTheme.TACTILE_MECHANICAL)
+        LIQUID_GLASS -> listOf(WidgetTheme.LIQUID_GLASS)
         ATELIER_CLASSIC -> listOf(
             WidgetTheme.HOROLOGIUM,
             WidgetTheme.OBSIDIAN_CHRONO,
@@ -210,10 +258,58 @@ enum class CustomStaticWidget(
     BHAGAVAD_GITA_6_5(
         id = "bhagavad_gita_6_5",
         title = "Bhagavad Gita 6.5",
-        subtitle = "Static handcrafted Sanskrit plaque — pixel-exact artwork, zero edits required, resizes cleanly on any home screen.",
-        badge = "STATIC PLAQUE",
+        subtitle = "Royal Helm static handcrafted Sanskrit plaque — cobalt & gold relief artwork on stitched parchment.",
+        badge = "ROYAL HELM",
         defaultWidthDp = 265,
         defaultHeightDp = 210
+    ),
+    SHLOKA_CLOUD_PLUSH(
+        id = "shloka_cloud_plush_6_6",
+        title = "Gita 6.6 • Cloud Plush",
+        subtitle = "Quilted 3D pastel marshmallow pillow plaque with stitched piping & gold stars — Master of the Mind.",
+        badge = "CLOUD PLUSH",
+        defaultWidthDp = 265,
+        defaultHeightDp = 205
+    ),
+    SHLOKA_RETRO_CARTRIDGE(
+        id = "shloka_retro_cartridge_2_47",
+        title = "Gita 2.47 • Retro Cartridge",
+        subtitle = "16-bit handheld console cartridge plaque with glowing power LED & olive LCD — Karmanye Vadhikaraste.",
+        badge = "16-BIT RETRO",
+        defaultWidthDp = 265,
+        defaultHeightDp = 205
+    ),
+    SHLOKA_VEDIC_BRASS(
+        id = "shloka_vedic_brass_4_39",
+        title = "Gita 4.39 • Vedic Brass",
+        subtitle = "Hand-carved teak sandalwood & hammered temple brass shrine plaque — Shraddhavan Labhate Jnanam.",
+        badge = "VEDIC BRASS",
+        defaultWidthDp = 265,
+        defaultHeightDp = 205
+    ),
+    SHLOKA_KYOTO_MATCHA(
+        id = "shloka_kyoto_matcha_2_48",
+        title = "Gita 2.48 • Kyoto Matcha",
+        subtitle = "Glazed kiln-speckled ceramic & brushed bamboo scroll with vermilion Hanko seal — Yogasthah Kuru Karmani.",
+        badge = "KYOTO MATCHA",
+        defaultWidthDp = 265,
+        defaultHeightDp = 205
+    ),
+    SHLOKA_TACTILE_MECHANICAL(
+        id = "shloka_tactile_titanium_6_26",
+        title = "Gita 6.26 • Tactile Titanium",
+        subtitle = "CNC-machined gunmetal aluminum nameplate with hex bolts & knurled amber rail — Steady Mind Focus.",
+        badge = "CNC TITANIUM",
+        defaultWidthDp = 265,
+        defaultHeightDp = 205
+    ),
+    SHLOKA_LIQUID_GLASS(
+        id = "shloka_liquid_crystal_2_50",
+        title = "Gita 2.50 • Liquid Crystal",
+        subtitle = "Thick 3D beveled refractive frosted-crystal slab with prism aurora rim — Yogah Karmasu Kaushalam.",
+        badge = "LIQUID CRYSTAL",
+        defaultWidthDp = 265,
+        defaultHeightDp = 205
     );
 
     companion object {
@@ -265,6 +361,120 @@ enum class WidgetTheme(
         ornamentTint = AndroidColor.parseColor("#D29B34"),
         highlightRim = AndroidColor.parseColor("#FFF5D6"),
         shadowTint = AndroidColor.parseColor("#5C2A1004")
+    ),
+    CLOUD_PLUSH(
+        id = "cloud_plush",
+        title = "Cloud Plush",
+        tagline = "Quilted Marshmallow Pillow & Satin Gold Stars",
+        isDark = false,
+        bezelStart = AndroidColor.parseColor("#FFF8FC"),
+        bezelMid = AndroidColor.parseColor("#E7D5F6"),
+        bezelEnd = AndroidColor.parseColor("#C7AEDF"),
+        faceStart = AndroidColor.parseColor("#FFFDF7"),
+        faceEnd = AndroidColor.parseColor("#FBEFF6"),
+        innerBorder = AndroidColor.parseColor("#D3B1E4"),
+        primaryInk = AndroidColor.parseColor("#492B59"),
+        secondaryInk = AndroidColor.parseColor("#7D5D8F"),
+        accentPrimary = AndroidColor.parseColor("#E86E9A"),
+        accentSecondary = AndroidColor.parseColor("#E7A632"),
+        ornamentTint = AndroidColor.parseColor("#DFA137"),
+        highlightRim = AndroidColor.parseColor("#FFFFFFFF"),
+        shadowTint = AndroidColor.parseColor("#4A5C3B75")
+    ),
+    RETRO_CARTRIDGE(
+        id = "retro_cartridge",
+        title = "Retro Cartridge",
+        tagline = "Matte Handheld Plastic & Backlit Olive LCD",
+        isDark = false,
+        bezelStart = AndroidColor.parseColor("#CFC9B6"),
+        bezelMid = AndroidColor.parseColor("#ABA490"),
+        bezelEnd = AndroidColor.parseColor("#777161"),
+        faceStart = AndroidColor.parseColor("#DCE6B2"),
+        faceEnd = AndroidColor.parseColor("#C4D48E"),
+        innerBorder = AndroidColor.parseColor("#566644"),
+        primaryInk = AndroidColor.parseColor("#182B19"),
+        secondaryInk = AndroidColor.parseColor("#3E5835"),
+        accentPrimary = AndroidColor.parseColor("#D93832"),
+        accentSecondary = AndroidColor.parseColor("#2A9E56"),
+        ornamentTint = AndroidColor.parseColor("#4A633C"),
+        highlightRim = AndroidColor.parseColor("#FFF5F0DF"),
+        shadowTint = AndroidColor.parseColor("#6628251C")
+    ),
+    VEDIC_BRASS(
+        id = "vedic_brass",
+        title = "Vedic Brass",
+        tagline = "Carved Teak Sandalwood & Hammered Temple Brass",
+        isDark = false,
+        bezelStart = AndroidColor.parseColor("#754423"),
+        bezelMid = AndroidColor.parseColor("#502B13"),
+        bezelEnd = AndroidColor.parseColor("#2E1608"),
+        faceStart = AndroidColor.parseColor("#FCF3DD"),
+        faceEnd = AndroidColor.parseColor("#EEDAB4"),
+        innerBorder = AndroidColor.parseColor("#C29239"),
+        primaryInk = AndroidColor.parseColor("#3A1A09"),
+        secondaryInk = AndroidColor.parseColor("#7A4D22"),
+        accentPrimary = AndroidColor.parseColor("#C6351C"),
+        accentSecondary = AndroidColor.parseColor("#D89926"),
+        ornamentTint = AndroidColor.parseColor("#C9922F"),
+        highlightRim = AndroidColor.parseColor("#FFEAC478"),
+        shadowTint = AndroidColor.parseColor("#70220D03")
+    ),
+    KYOTO_MATCHA(
+        id = "kyoto_matcha",
+        title = "Kyoto Matcha",
+        tagline = "Speckled Stoneware Ceramic, Bamboo & Hanko Seal",
+        isDark = false,
+        bezelStart = AndroidColor.parseColor("#F1EBDD"),
+        bezelMid = AndroidColor.parseColor("#DDD3BE"),
+        bezelEnd = AndroidColor.parseColor("#BCAE94"),
+        faceStart = AndroidColor.parseColor("#F3F6EA"),
+        faceEnd = AndroidColor.parseColor("#E0E8D1"),
+        innerBorder = AndroidColor.parseColor("#9BA889"),
+        primaryInk = AndroidColor.parseColor("#1E2D23"),
+        secondaryInk = AndroidColor.parseColor("#506856"),
+        accentPrimary = AndroidColor.parseColor("#C93A27"),
+        accentSecondary = AndroidColor.parseColor("#588146"),
+        ornamentTint = AndroidColor.parseColor("#7A9367"),
+        highlightRim = AndroidColor.parseColor("#FFFFFCF5"),
+        shadowTint = AndroidColor.parseColor("#4D2B2418")
+    ),
+    TACTILE_MECHANICAL(
+        id = "tactile_mechanical",
+        title = "Tactile Titanium",
+        tagline = "CNC Gunmetal Aluminum, Hex Bolts & Knurled Amber",
+        isDark = true,
+        bezelStart = AndroidColor.parseColor("#636B77"),
+        bezelMid = AndroidColor.parseColor("#363D47"),
+        bezelEnd = AndroidColor.parseColor("#1B1F26"),
+        faceStart = AndroidColor.parseColor("#161B22"),
+        faceEnd = AndroidColor.parseColor("#0B0E13"),
+        innerBorder = AndroidColor.parseColor("#47505E"),
+        primaryInk = AndroidColor.parseColor("#F3F6FA"),
+        secondaryInk = AndroidColor.parseColor("#8D99AA"),
+        accentPrimary = AndroidColor.parseColor("#FF8C1A"),
+        accentSecondary = AndroidColor.parseColor("#35D488"),
+        ornamentTint = AndroidColor.parseColor("#D4943A"),
+        highlightRim = AndroidColor.parseColor("#AAAEBACC"),
+        shadowTint = AndroidColor.parseColor("#AA000000")
+    ),
+    LIQUID_GLASS(
+        id = "liquid_glass",
+        title = "Liquid Crystal",
+        tagline = "Beveled Refractive Glass & Prism Aurora Rim",
+        isDark = true,
+        bezelStart = AndroidColor.parseColor("#82EEFF"),
+        bezelMid = AndroidColor.parseColor("#838AFF"),
+        bezelEnd = AndroidColor.parseColor("#FF8FD0"),
+        faceStart = AndroidColor.parseColor("#1A2347"),
+        faceEnd = AndroidColor.parseColor("#0E1532"),
+        innerBorder = AndroidColor.parseColor("#88C4F6FF"),
+        primaryInk = AndroidColor.parseColor("#F7FBFF"),
+        secondaryInk = AndroidColor.parseColor("#AAC5EB"),
+        accentPrimary = AndroidColor.parseColor("#5CEBFF"),
+        accentSecondary = AndroidColor.parseColor("#FF80C4"),
+        ornamentTint = AndroidColor.parseColor("#B5E8FF"),
+        highlightRim = AndroidColor.parseColor("#EEFFFFFF"),
+        shadowTint = AndroidColor.parseColor("#8805091B")
     ),
     HOROLOGIUM(
         id = "horologium",
@@ -382,7 +592,17 @@ enum class WidgetTheme(
     );
 
     val family: ThemeFamily
-        get() = if (this == ROYAL_HELM) ThemeFamily.ROYAL_HELM else ThemeFamily.ATELIER_CLASSIC
+        get() = when (this) {
+            ROYAL_HELM -> ThemeFamily.ROYAL_HELM
+            CLOUD_PLUSH -> ThemeFamily.CLOUD_PLUSH
+            RETRO_CARTRIDGE -> ThemeFamily.RETRO_CARTRIDGE
+            VEDIC_BRASS -> ThemeFamily.VEDIC_BRASS
+            KYOTO_MATCHA -> ThemeFamily.KYOTO_MATCHA
+            TACTILE_MECHANICAL -> ThemeFamily.TACTILE_MECHANICAL
+            LIQUID_GLASS -> ThemeFamily.LIQUID_GLASS
+            HOROLOGIUM, OBSIDIAN_CHRONO, KYOTO_CERAMIC,
+            SOLSTICE_GLASS, BAUHAUS_BRAUN, BOTANICA_COPPER -> ThemeFamily.ATELIER_CLASSIC
+        }
 
     companion object {
         fun fromId(id: String?): WidgetTheme =

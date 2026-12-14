@@ -152,10 +152,11 @@ object WidgetCanvasRenderer {
             com.example.data.UserCustomWidgetStore.loadStoredBitmap(context, userItem)
         } else {
             val builtIn = com.example.model.CustomStaticWidget.fromId(customId)
-            val resId = when (builtIn) {
-                com.example.model.CustomStaticWidget.BHAGAVAD_GITA_6_5 -> com.example.R.drawable.widget_custom_gita_6_5
+            if (builtIn == com.example.model.CustomStaticWidget.BHAGAVAD_GITA_6_5) {
+                WidgetAssetCache.getCustomStaticBitmap(context, com.example.R.drawable.widget_custom_gita_6_5)
+            } else {
+                ShlokaPlaqueRenderer.getOrRenderBuiltInPlaque(context, builtIn)
             }
-            WidgetAssetCache.getCustomStaticBitmap(context, resId)
         }
 
         if (src == null) {

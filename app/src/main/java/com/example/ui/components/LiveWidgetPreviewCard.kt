@@ -341,7 +341,7 @@ fun ThemeFamilySelectorCard(
                     text = if (family == ThemeFamily.ATELIER_CLASSIC) {
                         previewTheme.title
                     } else {
-                        "3D Cobalt & Gold"
+                        family.badge
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

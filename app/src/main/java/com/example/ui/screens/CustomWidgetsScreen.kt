@@ -341,7 +341,7 @@ fun CustomWidgetsScreen(
                         ) {
                             Icon(Icons.Filled.Restore, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Restore Default Bhagavad Gita 6.5 Plaque")
+                            Text("Restore All Default Shloka Plaques")
                         }
                     }
                 }

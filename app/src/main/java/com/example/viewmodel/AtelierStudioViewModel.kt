@@ -43,6 +43,7 @@ enum class StudioTab(val label: String) {
     COLLECTIONS("Themes"),
     CUSTOM("Custom"),
     ICON_PACK("Icons"),
+    WALLPAPERS("Walls"),
     LAUNCHER("SL6 Hub")
 }
 
@@ -236,9 +237,10 @@ class AtelierStudioViewModel(application: Application) : AndroidViewModel(applic
 
     fun selectThemeFamily(family: ThemeFamily) {
         _uiState.update { current ->
-            val targetTheme = when (family) {
-                ThemeFamily.ROYAL_HELM -> WidgetTheme.ROYAL_HELM
-                ThemeFamily.ATELIER_CLASSIC -> current.lastAtelierClassicTheme
+            val targetTheme = if (family == ThemeFamily.ATELIER_CLASSIC) {
+                current.lastAtelierClassicTheme
+            } else {
+                family.defaultTheme()
             }
             current.copy(
                 activeGlobalTheme = targetTheme,

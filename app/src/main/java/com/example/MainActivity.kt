@@ -21,11 +21,13 @@ import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Interests
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.RocketLaunch
+import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Interests
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -58,6 +60,7 @@ import com.example.ui.screens.CustomWidgetsScreen
 import com.example.ui.screens.GalleryScreen
 import com.example.ui.screens.IconPackStudioScreen
 import com.example.ui.screens.SmartLauncherHubScreen
+import com.example.ui.screens.WallpapersScreen
 import com.example.ui.screens.WidgetStudioScreen
 import com.example.ui.theme.AtelierWidgetsTheme
 import com.example.viewmodel.AtelierStudioViewModel
@@ -172,7 +175,14 @@ private fun AtelierAppRoot(
                                         contentDescription = tab.label
                                     )
                                 },
-                                label = { Text(tab.label) },
+                                label = {
+                                    Text(
+                                        text = tab.label,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                },
                                 modifier = Modifier.testTag("nav_tab_${tab.name.lowercase()}"),
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = MaterialTheme.colorScheme.onPrimary,
@@ -269,6 +279,11 @@ private fun AtelierAppRoot(
                         modifier = Modifier.weight(1f)
                     )
 
+                    StudioTab.WALLPAPERS -> WallpapersScreen(
+                        onShowMessage = viewModel::showSnackbarMessage,
+                        modifier = Modifier.weight(1f)
+                    )
+
                     StudioTab.LAUNCHER -> SmartLauncherHubScreen(
                         state = state,
                         onRefreshAllWidgets = viewModel::refreshAllHomeWidgets,
@@ -291,5 +306,6 @@ private fun tabIcon(tab: StudioTab, selected: Boolean) = when (tab) {
     StudioTab.COLLECTIONS -> if (selected) Icons.Filled.Palette else Icons.Outlined.Palette
     StudioTab.CUSTOM -> if (selected) Icons.Filled.AutoAwesome else Icons.Outlined.AutoAwesome
     StudioTab.ICON_PACK -> if (selected) Icons.Filled.Interests else Icons.Outlined.Interests
+    StudioTab.WALLPAPERS -> if (selected) Icons.Filled.Wallpaper else Icons.Outlined.Wallpaper
     StudioTab.LAUNCHER -> if (selected) Icons.Filled.RocketLaunch else Icons.Outlined.RocketLaunch
 }
