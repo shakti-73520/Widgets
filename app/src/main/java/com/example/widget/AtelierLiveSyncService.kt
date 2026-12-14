@@ -66,6 +66,9 @@ class AtelierLiveSyncService : Service() {
     @Volatile
     private var lastTelemetrySignature: String = ""
 
+    @Volatile
+    private var lastRecentAppsSignature: String = ""
+
     private val liveSystemReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
@@ -129,6 +132,7 @@ class AtelierLiveSyncService : Service() {
                 Intent.ACTION_SCREEN_ON,
                 Intent.ACTION_USER_PRESENT -> {
                     serviceScope.launch {
+                        DeviceTelemetryReader.invalidateUsageCache()
                         AtelierWidgetUpdater.refreshAllWidgets(applicationContext)
                         AtelierLiveSyncController.recordSyncTick()
                     }
@@ -228,12 +232,18 @@ class AtelierLiveSyncService : Service() {
 
                 var didUpdateAny = false
 
-                // 1. Exact minute rollover -> refresh all Clock, Cockpit & Countdown widgets within 15ms of :00
+                // 1. Exact minute rollover -> refresh Clock, Cockpit, Countdown & Screen Time within 15ms of :00
                 if (minuteKey != lastMinuteKey) {
                     lastMinuteKey = minuteKey
+                    DeviceTelemetryReader.invalidateUsageCache()
                     AtelierWidgetUpdater.refreshCategories(
                         applicationContext,
-                        setOf(WidgetCategory.CLOCK, WidgetCategory.COCKPIT, WidgetCategory.COUNTDOWN)
+                        setOf(
+                            WidgetCategory.CLOCK,
+                            WidgetCategory.COCKPIT,
+                            WidgetCategory.COUNTDOWN,
+                            WidgetCategory.SCREEN_TIME
+                        )
                     )
                     didUpdateAny = true
                 } else {
@@ -242,12 +252,17 @@ class AtelierLiveSyncService : Service() {
                     if (updatedSec) didUpdateAny = true
                 }
 
-                // 3. Midnight / date rollover -> refresh Calendar & Countdown immediately
+                // 3. Midnight / date rollover -> refresh Calendar, Countdown, Screen Time & Habit Tally
                 if (dayKey != lastDayKey) {
                     lastDayKey = dayKey
                     AtelierWidgetUpdater.refreshCategories(
                         applicationContext,
-                        setOf(WidgetCategory.CALENDAR, WidgetCategory.COUNTDOWN)
+                        setOf(
+                            WidgetCategory.CALENDAR,
+                            WidgetCategory.COUNTDOWN,
+                            WidgetCategory.SCREEN_TIME,
+                            WidgetCategory.HABIT_COUNTER
+                        )
                     )
                     didUpdateAny = true
                 }
@@ -264,7 +279,7 @@ class AtelierLiveSyncService : Service() {
                     didUpdateAny = true
                 }
 
-                // 5. Every 2 seconds: check RAM, Storage, and Uptime for live Telemetry & Cockpit sync
+                // 5. Every 2 seconds: check RAM/Storage/Uptime AND Live Recent Apps switch detection
                 if (tickCounter % 2L == 0L) {
                     val ramTenths = (snap.ramUsedGb * 10f).roundToInt()
                     val telSig = "${snap.ramPercent}|$ramTenths|${snap.storagePercent}|${snap.uptimeFormatted}"
@@ -273,6 +288,17 @@ class AtelierLiveSyncService : Service() {
                         AtelierWidgetUpdater.refreshCategories(
                             applicationContext,
                             setOf(WidgetCategory.TELEMETRY, WidgetCategory.COCKPIT)
+                        )
+                        didUpdateAny = true
+                    }
+
+                    val recentSig = com.example.data.RecentAppsEngine.computeRecentAppsSignature(applicationContext, 8)
+                    if (recentSig != lastRecentAppsSignature) {
+                        lastRecentAppsSignature = recentSig
+                        DeviceTelemetryReader.invalidateUsageCache()
+                        AtelierWidgetUpdater.refreshCategories(
+                            applicationContext,
+                            setOf(WidgetCategory.RECENT_APPS, WidgetCategory.SCREEN_TIME)
                         )
                         didUpdateAny = true
                     }

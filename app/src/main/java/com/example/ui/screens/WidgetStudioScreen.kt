@@ -72,7 +72,11 @@ import com.example.model.WidgetConfig
 import com.example.model.WidgetTheme
 import com.example.model.classifyWidgetSize
 import com.example.ui.components.AtelierThemeSwatchChip
+import com.example.ui.components.HabitCounterStudioSection
+import com.example.ui.components.QuickNoteStudioSection
+import com.example.ui.components.RecentAppsStudioSection
 import com.example.ui.components.RenderedWidgetCanvas
+import com.example.ui.components.ScreenTimeStudioSection
 import com.example.ui.components.ThemeFamilySelectorCard
 import com.example.ui.components.WallpaperStageContainer
 import com.example.widget.render.WidgetTelemetryAndCockpitRenderers.computeCountdownBreakdown
@@ -99,7 +103,9 @@ fun WidgetStudioScreen(
     onBack: () -> Unit,
     onConfigChange: ((WidgetConfig) -> WidgetConfig) -> Unit,
     onPreviewSizeChange: (Int, Int) -> Unit,
-    onPrimaryAction: () -> Unit
+    onPrimaryAction: () -> Unit,
+    iconVersion: Int = 0,
+    onIconsChanged: () -> Unit = {}
 ) {
     BackHandler(onBack = onBack)
 
@@ -162,8 +168,10 @@ fun WidgetStudioScreen(
                         } else {
                             config.theme.title
                         }
+                        val activeVariantName = category.variants
+                            .getOrElse(config.variantIndex) { category.variants.first() }.name
                         Text(
-                            text = "$themeLabel • ${category.variants[config.variantIndex].name}",
+                            text = "$themeLabel • $activeVariantName",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -274,9 +282,60 @@ fun WidgetStudioScreen(
                                 snapshot = snapshot,
                                 widthDp = previewWidthDp,
                                 heightDp = previewHeightDp,
-                                maxHeight = if (category == WidgetCategory.COUNTDOWN && previewHeightDp <= 150) 172.dp else 250.dp
+                                maxHeight = when {
+                                    category == WidgetCategory.RECENT_APPS && previewHeightDp > previewWidthDp -> 256.dp
+                                    category == WidgetCategory.RECENT_APPS && previewHeightDp <= 105 -> 96.dp
+                                    category == WidgetCategory.RECENT_APPS -> 164.dp
+                                    category == WidgetCategory.COUNTDOWN && previewHeightDp <= 150 -> 172.dp
+                                    else -> 250.dp
+                                },
+                                iconVersion = iconVersion
                             )
                         }
+                    }
+                }
+
+                // Live Recent Apps Dock Configuration (3–8 apps, Usage Access, Icon Pack & Custom App Icons)
+                if (category == WidgetCategory.RECENT_APPS) {
+                    item {
+                        RecentAppsStudioSection(
+                            config = config,
+                            snapshot = snapshot,
+                            iconVersion = iconVersion,
+                            onConfigChange = onConfigChange,
+                            onIconsChanged = onIconsChanged
+                        )
+                    }
+                }
+
+                // Daily Screen Time & Focus Budget
+                if (category == WidgetCategory.SCREEN_TIME) {
+                    item {
+                        ScreenTimeStudioSection(
+                            config = config,
+                            snapshot = snapshot,
+                            onConfigChange = onConfigChange
+                        )
+                    }
+                }
+
+                // Interactive Daily Habit Tally
+                if (category == WidgetCategory.HABIT_COUNTER) {
+                    item {
+                        HabitCounterStudioSection(
+                            config = config,
+                            onConfigChange = onConfigChange
+                        )
+                    }
+                }
+
+                // Sculpted Sticky Note
+                if (category == WidgetCategory.QUICK_NOTE) {
+                    item {
+                        QuickNoteStudioSection(
+                            config = config,
+                            onConfigChange = onConfigChange
+                        )
                     }
                 }
 
@@ -445,14 +504,14 @@ fun WidgetStudioScreen(
                             label = "Simulated Width",
                             valueText = "${previewWidthDp} dp",
                             value = previewWidthDp.toFloat(),
-                            range = 72f..360f,
+                            range = if (category == WidgetCategory.RECENT_APPS) 52f..360f else 72f..360f,
                             onValueChange = { onPreviewSizeChange(it.roundToInt(), previewHeightDp) }
                         )
                         LabeledSlider(
                             label = "Simulated Height",
                             valueText = "${previewHeightDp} dp",
                             value = previewHeightDp.toFloat(),
-                            range = 72f..275f,
+                            range = if (category == WidgetCategory.RECENT_APPS) 44f..320f else 72f..275f,
                             onValueChange = { onPreviewSizeChange(previewWidthDp, it.roundToInt()) }
                         )
                     }

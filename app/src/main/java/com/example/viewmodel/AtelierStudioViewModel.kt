@@ -10,6 +10,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.DeviceTelemetryReader
+import com.example.data.IconPackManager
+import com.example.data.RecentAppsEngine
 import com.example.data.UserCustomStaticWidget
 import com.example.data.UserCustomWidgetStore
 import com.example.model.CountdownFormat
@@ -40,6 +42,7 @@ enum class StudioTab(val label: String) {
     GALLERY("Gallery"),
     COLLECTIONS("Themes"),
     CUSTOM("Custom"),
+    ICON_PACK("Icons"),
     LAUNCHER("SL6 Hub")
 }
 
@@ -52,6 +55,8 @@ data class StudioUiState(
     val defaultCountdownTitle: String = "NEET",
     val defaultCountdownDate: String = "2027-05-02",
     val defaultCountdownFormat: CountdownFormat = CountdownFormat.DAYS,
+    val defaultRecentAppCount: Int = 5,
+    val iconVersion: Int = 0,
     val userCustomWidgets: List<UserCustomStaticWidget> = emptyList(),
     val hiddenBuiltInCustomIds: Set<String> = emptySet(),
     val studioCategory: WidgetCategory? = null,
@@ -152,8 +157,26 @@ class AtelierStudioViewModel(application: Application) : AndroidViewModel(applic
 
     fun onAppResumed() {
         val ctx = getApplication<Application>()
+        DeviceTelemetryReader.invalidateUsageCache()
         AtelierLiveSyncController.ensureRunningIfEnabled(ctx, fromForeground = true)
         refreshTelemetry()
+    }
+
+    fun notifyIconsChanged() {
+        val ctx = getApplication<Application>()
+        IconPackManager.clearCaches()
+        AtelierWidgetUpdater.refreshCategories(ctx, setOf(WidgetCategory.RECENT_APPS))
+        _uiState.update { it.copy(iconVersion = it.iconVersion + 1) }
+    }
+
+    fun openUsageAccessSettings() {
+        val ctx = getApplication<Application>()
+        val opened = RecentAppsEngine.openUsageAccessSettings(ctx)
+        if (!opened) {
+            _uiState.update {
+                it.copy(snackbarMessage = "Open Android Settings -> Special app access -> Usage access -> Atelier Widgets.")
+            }
+        }
     }
 
     fun toggleLiveSync(enabled: Boolean) {
@@ -242,7 +265,7 @@ class AtelierStudioViewModel(application: Application) : AndroidViewModel(applic
     fun selectGalleryVariant(category: WidgetCategory, variantIndex: Int) {
         _uiState.update { current ->
             val updated = current.galleryVariants.toMutableMap()
-            updated[category] = variantIndex.coerceIn(0, 2)
+            updated[category] = variantIndex.coerceIn(0, category.variants.lastIndex.coerceAtLeast(0))
             current.copy(galleryVariants = updated)
         }
     }
@@ -256,10 +279,22 @@ class AtelierStudioViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
+    fun selectDefaultRecentAppCount(count: Int) {
+        val clamped = count.coerceIn(3, 8)
+        _uiState.update { current ->
+            current.copy(
+                defaultRecentAppCount = clamped,
+                studioConfig = current.studioConfig.copy(recentAppCount = clamped)
+            )
+        }
+    }
+
     fun openStudio(category: WidgetCategory, initialTheme: WidgetTheme? = null, initialVariant: Int? = null) {
         _uiState.update { current ->
             val theme = initialTheme ?: current.activeGlobalTheme
-            val variant = initialVariant ?: current.galleryVariants[category] ?: 0
+            val variant = (initialVariant ?: current.galleryVariants[category] ?: 0)
+                .coerceIn(0, category.variants.lastIndex.coerceAtLeast(0))
+            val isVerticalRecent = (category == WidgetCategory.RECENT_APPS && variant == 3)
             current.copy(
                 studioCategory = category,
                 studioConfig = current.studioConfig.copy(
@@ -267,10 +302,11 @@ class AtelierStudioViewModel(application: Application) : AndroidViewModel(applic
                     variantIndex = variant,
                     countdownTitle = current.defaultCountdownTitle,
                     countdownTargetDate = current.defaultCountdownDate,
-                    countdownFormat = current.defaultCountdownFormat
+                    countdownFormat = current.defaultCountdownFormat,
+                    recentAppCount = current.defaultRecentAppCount
                 ),
-                previewWidthDp = category.defaultWidthDp,
-                previewHeightDp = category.defaultHeightDp
+                previewWidthDp = if (isVerticalRecent) 72 else category.defaultWidthDp,
+                previewHeightDp = if (isVerticalRecent) 268 else category.defaultHeightDp
             )
         }
     }
@@ -282,6 +318,7 @@ class AtelierStudioViewModel(application: Application) : AndroidViewModel(applic
     fun updateStudioConfig(transform: (WidgetConfig) -> WidgetConfig) {
         val ctx = getApplication<Application>()
         _uiState.update { current ->
+            val prevVariant = current.studioConfig.variantIndex
             val next = transform(current.studioConfig)
             val updatedSnap = if (next.quoteIndex != current.studioConfig.quoteIndex) {
                 DeviceTelemetryReader.readSnapshot(ctx, next.quoteIndex)
@@ -293,12 +330,26 @@ class AtelierStudioViewModel(application: Application) : AndroidViewModel(applic
             } else {
                 current.lastAtelierClassicTheme
             }
+            val isRecent = current.studioCategory == WidgetCategory.RECENT_APPS
+            val nextPreviewW = when {
+                isRecent && prevVariant != 3 && next.variantIndex == 3 -> 72
+                isRecent && prevVariant == 3 && next.variantIndex != 3 -> WidgetCategory.RECENT_APPS.defaultWidthDp
+                else -> current.previewWidthDp
+            }
+            val nextPreviewH = when {
+                isRecent && prevVariant != 3 && next.variantIndex == 3 -> 268
+                isRecent && prevVariant == 3 && next.variantIndex != 3 -> WidgetCategory.RECENT_APPS.defaultHeightDp
+                else -> current.previewHeightDp
+            }
             current.copy(
                 studioConfig = next,
                 lastAtelierClassicTheme = rememberedClassic,
                 defaultCountdownTitle = next.countdownTitle,
                 defaultCountdownDate = next.countdownTargetDate,
                 defaultCountdownFormat = next.countdownFormat,
+                defaultRecentAppCount = next.recentAppCount,
+                previewWidthDp = nextPreviewW,
+                previewHeightDp = nextPreviewH,
                 snapshot = updatedSnap
             )
         }
@@ -307,8 +358,8 @@ class AtelierStudioViewModel(application: Application) : AndroidViewModel(applic
     fun updatePreviewSize(widthDp: Int, heightDp: Int) {
         _uiState.update {
             it.copy(
-                previewWidthDp = widthDp.coerceIn(72, 360),
-                previewHeightDp = heightDp.coerceIn(72, 280)
+                previewWidthDp = widthDp.coerceIn(48, 360),
+                previewHeightDp = heightDp.coerceIn(44, 320)
             )
         }
     }

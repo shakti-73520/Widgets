@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.AspectRatio
 import androidx.compose.material.icons.outlined.Widgets
@@ -77,6 +78,7 @@ fun GalleryScreen(
     onSelectGlobalTheme: (WidgetTheme) -> Unit,
     onSelectGalleryVariant: (WidgetCategory, Int) -> Unit,
     onSelectCountdownFormat: (CountdownFormat) -> Unit,
+    onSelectRecentAppCount: (Int) -> Unit,
     onOpenStudio: (WidgetCategory) -> Unit,
     onQuickPin: (WidgetCategory, WidgetConfig) -> Unit,
     modifier: Modifier = Modifier
@@ -193,7 +195,8 @@ fun GalleryScreen(
                     variantIndex = variantIdx,
                     countdownTitle = state.defaultCountdownTitle,
                     countdownTargetDate = state.defaultCountdownDate,
-                    countdownFormat = state.defaultCountdownFormat
+                    countdownFormat = state.defaultCountdownFormat,
+                    recentAppCount = state.defaultRecentAppCount
                 )
                 WidgetShowcaseCard(
                     category = category,
@@ -201,6 +204,7 @@ fun GalleryScreen(
                     state = state,
                     onSelectVariant = { idx -> onSelectGalleryVariant(category, idx) },
                     onSelectCountdownFormat = onSelectCountdownFormat,
+                    onSelectRecentAppCount = onSelectRecentAppCount,
                     onCustomize = { onOpenStudio(category) },
                     onPin = { onQuickPin(category, config) },
                     modifier = Modifier.padding(horizontal = 20.dp)
@@ -298,6 +302,7 @@ private fun WidgetShowcaseCard(
     state: StudioUiState,
     onSelectVariant: (Int) -> Unit,
     onSelectCountdownFormat: (CountdownFormat) -> Unit,
+    onSelectRecentAppCount: (Int) -> Unit,
     onCustomize: () -> Unit,
     onPin: () -> Unit,
     modifier: Modifier = Modifier
@@ -324,7 +329,7 @@ private fun WidgetShowcaseCard(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = category.variants[config.variantIndex].description,
+                        text = category.variants.getOrElse(config.variantIndex) { category.variants.first() }.description,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
@@ -336,8 +341,16 @@ private fun WidgetShowcaseCard(
                     shape = RoundedCornerShape(10.dp),
                     color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
+                    val badgeLabel = when (category) {
+                        WidgetCategory.COUNTDOWN -> "COMPACT"
+                        WidgetCategory.RECENT_APPS -> if (config.variantIndex == 3) "1×4 VERTICAL" else "LIVE • 3–8 APPS"
+                        WidgetCategory.SCREEN_TIME -> "LIVE USAGE"
+                        WidgetCategory.HABIT_COUNTER -> "INTERACTIVE +/−"
+                        WidgetCategory.QUICK_NOTE -> "MULTI-NOTE"
+                        else -> "ADAPTIVE"
+                    }
                     Text(
-                        text = if (category == WidgetCategory.COUNTDOWN) "COMPACT" else "ADAPTIVE",
+                        text = badgeLabel,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -345,46 +358,78 @@ private fun WidgetShowcaseCard(
                 }
             }
 
+            val isVerticalRecent = (category == WidgetCategory.RECENT_APPS && config.variantIndex == 3)
             WallpaperStageContainer(modifier = Modifier.fillMaxWidth()) {
                 RenderedWidgetCanvas(
                     category = category,
                     config = config,
                     snapshot = state.snapshot,
-                    widthDp = category.defaultWidthDp,
-                    heightDp = category.defaultHeightDp,
-                    maxHeight = when (category) {
-                        WidgetCategory.CALENDAR -> 220.dp
-                        WidgetCategory.COUNTDOWN -> 144.dp
+                    widthDp = if (isVerticalRecent) 74 else category.defaultWidthDp,
+                    heightDp = if (isVerticalRecent) 248 else category.defaultHeightDp,
+                    maxHeight = when {
+                        isVerticalRecent -> 220.dp
+                        category == WidgetCategory.CALENDAR -> 220.dp
+                        category == WidgetCategory.RECENT_APPS -> 84.dp
+                        category == WidgetCategory.COUNTDOWN || category == WidgetCategory.HABIT_COUNTER -> 144.dp
                         else -> 172.dp
-                    }
+                    },
+                    iconVersion = state.iconVersion
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                category.variants.forEach { variant ->
-                    val selected = config.variantIndex == variant.index
-                    FilterChip(
-                        selected = selected,
-                        onClick = { onSelectVariant(variant.index) },
-                        label = {
-                            Text(
-                                text = variant.name,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.labelMedium
+            if (category.variants.size > 3) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(category.variants, key = { it.index }) { variant ->
+                        val selected = config.variantIndex == variant.index
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onSelectVariant(variant.index) },
+                            label = {
+                                Text(
+                                    text = variant.name,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            },
+                            modifier = Modifier.testTag("variant_${category.id}_${variant.index}"),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.primary
                             )
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("variant_${category.id}_${variant.index}"),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.primary
                         )
-                    )
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    category.variants.forEach { variant ->
+                        val selected = config.variantIndex == variant.index
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onSelectVariant(variant.index) },
+                            label = {
+                                Text(
+                                    text = variant.name,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("variant_${category.id}_${variant.index}"),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.primary
+                            )
+                        )
+                    }
                 }
             }
 
@@ -415,6 +460,33 @@ private fun WidgetShowcaseCard(
                 }
             }
 
+            if (category == WidgetCategory.RECENT_APPS) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items((3..8).toList()) { count ->
+                        val selected = config.recentAppCount == count
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onSelectRecentAppCount(count) },
+                            label = {
+                                Text(
+                                    text = "$count Apps",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1
+                                )
+                            },
+                            modifier = Modifier.testTag("gallery_recent_count_$count"),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        )
+                    }
+                }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -434,8 +506,16 @@ private fun WidgetShowcaseCard(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
+                    val customizeLabel = when (category) {
+                        WidgetCategory.COUNTDOWN -> "Set Event"
+                        WidgetCategory.RECENT_APPS -> "Icons & Setup"
+                        WidgetCategory.SCREEN_TIME -> "Focus Goal"
+                        WidgetCategory.HABIT_COUNTER -> "Set Habit"
+                        WidgetCategory.QUICK_NOTE -> "Edit Note"
+                        else -> "Resize & Style"
+                    }
                     Text(
-                        text = if (category == WidgetCategory.COUNTDOWN) "Set Event" else "Resize & Style",
+                        text = customizeLabel,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -667,6 +747,7 @@ fun SmartLauncherHubScreen(
     onToggleLiveSync: (Boolean) -> Unit,
     onOpenBatterySettings: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
+    onOpenUsageAccessSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -820,6 +901,36 @@ fun SmartLauncherHubScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
+                        }
+
+                        OutlinedButton(
+                            onClick = onOpenUsageAccessSettings,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("hub_usage_access_button"),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(
+                                1.dp,
+                                if (snap.hasUsagePermission) Color(0xFF00E676).copy(alpha = 0.65f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+                            )
+                        ) {
+                            Icon(
+                                imageVector = if (snap.hasUsagePermission) Icons.Filled.CheckCircle else Icons.Filled.Security,
+                                contentDescription = null,
+                                tint = if (snap.hasUsagePermission) Color(0xFF00E676) else MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = if (snap.hasUsagePermission) {
+                                    "Usage Access Active (Recent Apps & Screen Time)"
+                                } else {
+                                    "Grant Usage Access (Required for Recent Apps)"
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }

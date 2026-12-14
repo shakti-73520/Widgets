@@ -25,20 +25,22 @@ object WidgetCanvasRenderer {
     ): Bitmap {
         WidgetFontCache.ensureLoaded(context)
 
-        val safeWDp = widthDp.coerceIn(72, 640)
-        val safeHDp = heightDp.coerceIn(72, 640)
+        val isCompactDock = (category == WidgetCategory.RECENT_APPS)
+        val safeWDp = widthDp.coerceIn(if (isCompactDock) 48 else 72, 640)
+        val safeHDp = heightDp.coerceIn(if (isCompactDock) 36 else 72, 640)
         val density = context.resources.displayMetrics.density.coerceIn(1.5f, 3.5f)
         val targetScale = if (forRemoteViews) minOf(density, 2.5f) else minOf(density, 2.75f)
 
-        var pxW = (safeWDp * targetScale).roundToInt().coerceAtLeast(160)
-        var pxH = (safeHDp * targetScale).roundToInt().coerceAtLeast(160)
+        val minPx = if (isCompactDock) 84 else 160
+        var pxW = (safeWDp * targetScale).roundToInt().coerceAtLeast(minPx)
+        var pxH = (safeHDp * targetScale).roundToInt().coerceAtLeast(minPx)
 
         val pixelBudget = if (forRemoteViews) REMOTE_VIEWS_MAX_PIXELS else 540_000
         val currentPixels = pxW.toLong() * pxH.toLong()
         if (currentPixels > pixelBudget) {
             val shrink = sqrt(pixelBudget.toDouble() / currentPixels.toDouble())
-            pxW = (pxW * shrink).roundToInt().coerceAtLeast(120)
-            pxH = (pxH * shrink).roundToInt().coerceAtLeast(120)
+            pxW = (pxW * shrink).roundToInt().coerceAtLeast(minPx)
+            pxH = (pxH * shrink).roundToInt().coerceAtLeast(minPx)
         }
 
         val bitmap = Bitmap.createBitmap(pxW, pxH, Bitmap.Config.ARGB_8888)
@@ -50,7 +52,8 @@ object WidgetCanvasRenderer {
             width = pxW.toFloat(),
             height = pxH.toFloat(),
             theme = config.theme,
-            config = config
+            config = config,
+            hideRoyalCrown = (category == WidgetCategory.RECENT_APPS)
         )
         val contentBounds = chassis.contentBounds
         val sizeClass = classifyWidgetSize(safeWDp, safeHDp)
@@ -76,6 +79,35 @@ object WidgetCanvasRenderer {
             )
             WidgetCategory.COUNTDOWN -> WidgetTelemetryAndCockpitRenderers.drawCountdown(
                 canvas, contentBounds, sizeClass, config, snapshot
+            )
+            WidgetCategory.RECENT_APPS -> WidgetUtilityRenderers.drawRecentApps(
+                context = context,
+                canvas = canvas,
+                bounds = contentBounds,
+                widthDp = safeWDp,
+                heightDp = safeHDp,
+                config = config,
+                snapshot = snapshot,
+                forRemoteViews = forRemoteViews
+            )
+            WidgetCategory.SCREEN_TIME -> WidgetUtilityRenderers.drawScreenTime(
+                canvas = canvas,
+                bounds = contentBounds,
+                sizeClass = sizeClass,
+                config = config,
+                snapshot = snapshot
+            )
+            WidgetCategory.HABIT_COUNTER -> WidgetUtilityRenderers.drawHabitCounter(
+                canvas = canvas,
+                bounds = contentBounds,
+                sizeClass = sizeClass,
+                config = config
+            )
+            WidgetCategory.QUICK_NOTE -> WidgetUtilityRenderers.drawQuickNote(
+                canvas = canvas,
+                bounds = contentBounds,
+                sizeClass = sizeClass,
+                config = config
             )
         }
 

@@ -14,11 +14,21 @@
     <string name="widget_cockpit_desc">All-in-one sculpted dashboard uniting live time, date, battery cell, and storage telemetry.</string>
     <string name="widget_countdown_name">Atelier Countdown</string>
     <string name="widget_countdown_desc">Compact, adjustable event countdown plaque (e.g. NEET) styled in your selected theme.</string>
+    <string name="widget_recent_apps_name">Atelier Recent Apps</string>
+    <string name="widget_recent_apps_vertical_name">Atelier Recent Apps (1×4)</string>
+    <string name="widget_recent_apps_desc">Live recently used apps dock (3–8 apps) with icon pack &amp; custom icon support, filtering out launcher and keyboard.</string>
+    <string name="widget_screen_time_name">Atelier Screen Time</string>
+    <string name="widget_screen_time_desc">Live daily screen time counter, focus progress ring, and top apps breakdown in your active theme.</string>
+    <string name="widget_habit_counter_name">Atelier Habit Tally</string>
+    <string name="widget_habit_counter_desc">Interactive home screen +/− daily counter and streak tracker for study hours, water, or goals.</string>
+    <string name="widget_quick_note_name">Atelier Sticky Note</string>
+    <string name="widget_quick_note_desc">Sculpted parchment note, formula pin, or daily checklist card in your active theme.</string>
     <string name="widget_custom_static_name">Bhagavad Gita 6.5</string>
     <string name="widget_custom_static_desc">Static signature plaque with pixel-exact artwork that scales cleanly on any home screen.</string>
     <string name="live_sync_channel_name">Live Widget Sync</string>
-    <string name="live_sync_channel_desc">Silent low-priority status that keeps home screen clock, battery, and telemetry widgets synced second-to-second while screen is on.</string>
+    <string name="live_sync_channel_desc">Silent low-priority status that keeps home screen clock, battery, recent apps, and telemetry widgets synced live while screen is on.</string>
     <string name="live_sync_notif_title">Atelier Live Sync Active</string>
-    <string name="live_sync_notif_body">Clock, battery, and telemetry widgets stay synced in real time.</string>
+    <string name="live_sync_notif_body">Clock, battery, recent apps, and telemetry widgets stay synced in real time.</string>
     <string name="live_sync_notif_pause">Pause</string>
+    <string name="atelier_icon_pack_label">Atelier Picker</string>
 </resources>

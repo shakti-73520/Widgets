@@ -56,13 +56,19 @@ fun RenderedWidgetCanvas(
     widthDp: Int,
     heightDp: Int,
     modifier: Modifier = Modifier,
-    maxHeight: Dp = 240.dp
+    maxHeight: Dp = 240.dp,
+    iconVersion: Int = 0
 ) {
     val context = LocalContext.current
     val needsSecondTick = config.showSeconds ||
         (category == WidgetCategory.CLOCK && config.variantIndex == 1) ||
         (category == WidgetCategory.COUNTDOWN && config.countdownFormat.ticksEverySecond)
     val secondKey = if (needsSecondTick) snapshot.second else -1
+    val usageKey = if (category == WidgetCategory.RECENT_APPS || category == WidgetCategory.SCREEN_TIME) {
+        "${snapshot.hasUsagePermission}|${snapshot.screenTimeTotalMins}|${snapshot.recentApps.joinToString(",") { it.packageName }}|$iconVersion"
+    } else {
+        ""
+    }
     val bitmap = remember(
         category,
         config,
@@ -77,6 +83,7 @@ fun RenderedWidgetCanvas(
         snapshot.ramPercent,
         snapshot.storagePercent,
         snapshot.quoteText,
+        usageKey,
         widthDp,
         heightDp
     ) {
@@ -91,20 +98,27 @@ fun RenderedWidgetCanvas(
         ).asImageBitmap()
     }
 
-    val aspect = (widthDp.toFloat() / heightDp.coerceAtLeast(1).toFloat()).coerceIn(0.45f, 3.8f)
+    val aspect = (widthDp.toFloat() / heightDp.coerceAtLeast(1).toFloat()).coerceIn(0.18f, 6.5f)
 
     Box(
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
+        val imageModifier = if (aspect < 1.0f) {
+            Modifier
+                .height(maxHeight)
+                .aspectRatio(aspect, matchHeightConstraintsFirst = true)
+        } else {
+            Modifier
+                .fillMaxWidth()
+                .height(maxHeight)
+                .aspectRatio(aspect, matchHeightConstraintsFirst = aspect < 1.35f)
+        }
         Image(
             bitmap = bitmap,
             contentDescription = "${category.title} preview in ${config.theme.title} style",
             contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(maxHeight)
-                .aspectRatio(aspect, matchHeightConstraintsFirst = aspect < 1.35f)
+            modifier = imageModifier
         )
     }
 }

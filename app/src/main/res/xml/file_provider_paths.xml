@@ -3,4 +3,7 @@
     <files-path
         name="pinned_custom_widgets"
         path="pinned_custom_widgets/" />
+    <files-path
+        name="standalone_icon_pack"
+        path="standalone_icon_pack/" />
 </paths>

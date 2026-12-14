@@ -22,7 +22,8 @@ import com.example.widget.render.WidgetCanvasRenderer
 import kotlin.math.roundToInt
 
 abstract class BaseAtelierWidgetProvider(
-    val category: WidgetCategory
+    val category: WidgetCategory,
+    val defaultVariantIndex: Int = 0
 ) : AppWidgetProvider() {
 
     override fun onUpdate(
@@ -32,7 +33,12 @@ abstract class BaseAtelierWidgetProvider(
     ) {
         appWidgetIds.forEach { appWidgetId ->
             if (!WidgetConfigStore.hasWidgetConfig(context, appWidgetId)) {
-                val pending = WidgetConfigStore.consumeOrReadPendingPinConfig(context, category, consume = true)
+                val pending = WidgetConfigStore.consumeOrReadPendingPinConfig(
+                    context = context,
+                    category = category,
+                    consume = true,
+                    fallbackVariantIndex = defaultVariantIndex
+                )
                 WidgetConfigStore.saveWidgetConfig(context, appWidgetId, pending)
             }
             AtelierWidgetUpdater.updateSingleWidget(context, appWidgetManager, appWidgetId, category)
@@ -83,6 +89,23 @@ abstract class BaseAtelierWidgetProvider(
                     AtelierWidgetUpdater.updateSingleWidget(context, AppWidgetManager.getInstance(context), widgetId, category)
                 }
             }
+            AtelierWidgetUpdater.ACTION_HABIT_INCREMENT,
+            AtelierWidgetUpdater.ACTION_HABIT_DECREMENT -> {
+                val widgetId = intent.getIntExtra(
+                    AppWidgetManager.EXTRA_APPWIDGET_ID,
+                    AppWidgetManager.INVALID_APPWIDGET_ID
+                )
+                if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                    val delta = if (intent.action == AtelierWidgetUpdater.ACTION_HABIT_INCREMENT) 1 else -1
+                    WidgetConfigStore.stepHabitCounter(context, widgetId, delta)
+                    AtelierWidgetUpdater.updateSingleWidget(
+                        context,
+                        AppWidgetManager.getInstance(context),
+                        widgetId,
+                        WidgetCategory.HABIT_COUNTER
+                    )
+                }
+            }
             AtelierWidgetUpdater.ACTION_REFRESH_WIDGETS,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
@@ -108,6 +131,11 @@ class TelemetryWidgetProvider : BaseAtelierWidgetProvider(WidgetCategory.TELEMET
 class MantraWidgetProvider : BaseAtelierWidgetProvider(WidgetCategory.MANTRA)
 class CockpitWidgetProvider : BaseAtelierWidgetProvider(WidgetCategory.COCKPIT)
 class CountdownWidgetProvider : BaseAtelierWidgetProvider(WidgetCategory.COUNTDOWN)
+class RecentAppsWidgetProvider : BaseAtelierWidgetProvider(WidgetCategory.RECENT_APPS)
+class RecentAppsVerticalWidgetProvider : BaseAtelierWidgetProvider(WidgetCategory.RECENT_APPS, defaultVariantIndex = 3)
+class ScreenTimeWidgetProvider : BaseAtelierWidgetProvider(WidgetCategory.SCREEN_TIME)
+class HabitCounterWidgetProvider : BaseAtelierWidgetProvider(WidgetCategory.HABIT_COUNTER)
+class QuickNoteWidgetProvider : BaseAtelierWidgetProvider(WidgetCategory.QUICK_NOTE)
 
 /**
  * Standalone static custom widget provider (e.g., pixel-exact Bhagavad Gita 6.5 plaque).
@@ -159,6 +187,8 @@ object AtelierWidgetUpdater {
 
     const val ACTION_REFRESH_WIDGETS = "com.example.action.REFRESH_ATELIER_WIDGETS"
     const val ACTION_CYCLE_MANTRA = "com.example.action.CYCLE_ATELIER_MANTRA"
+    const val ACTION_HABIT_INCREMENT = "com.example.action.HABIT_INCREMENT"
+    const val ACTION_HABIT_DECREMENT = "com.example.action.HABIT_DECREMENT"
     private const val TICK_REQUEST_CODE = 88421
 
     fun updateSingleWidget(
@@ -187,14 +217,16 @@ object AtelierWidgetUpdater {
                 options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES)
             }
             if (!sizes.isNullOrEmpty() && sizes.size <= 4) {
+                val minW = if (category == WidgetCategory.RECENT_APPS) 48 else 80
+                val minH = if (category == WidgetCategory.RECENT_APPS) 36 else 80
                 val mapping = sizes.associateWith { size ->
                     buildRemoteViewsForSize(
                         context = context,
                         appWidgetId = appWidgetId,
                         category = category,
                         config = config,
-                        widthDp = size.width.roundToInt().coerceAtLeast(80),
-                        heightDp = size.height.roundToInt().coerceAtLeast(80),
+                        widthDp = size.width.roundToInt().coerceAtLeast(minW),
+                        heightDp = size.height.roundToInt().coerceAtLeast(minH),
                         snapshot = snapshot
                     )
                 }
@@ -203,7 +235,7 @@ object AtelierWidgetUpdater {
             }
         }
 
-        val (widthDp, heightDp) = resolveDimensionsDp(context, options, category)
+        val (widthDp, heightDp) = resolveDimensionsDp(context, options, category, config)
         val views = buildRemoteViewsForSize(
             context = context,
             appWidgetId = appWidgetId,
@@ -234,6 +266,68 @@ object AtelierWidgetUpdater {
             heightDp = heightDp,
             forRemoteViews = true
         )
+
+        // 1. Live Recent Apps: hybrid interactive dock with 3-8 individually clickable app icons
+        if (category == WidgetCategory.RECENT_APPS) {
+            return RecentAppsRemoteViewsBuilder.build(
+                context = context,
+                appWidgetId = appWidgetId,
+                config = config,
+                widthDp = widthDp,
+                heightDp = heightDp,
+                snapshot = snapshot,
+                backgroundBitmap = bitmap
+            )
+        }
+
+        // 2. Interactive Habit Tally: dedicated -, configure, and + tap zones
+        if (category == WidgetCategory.HABIT_COUNTER) {
+            val views = RemoteViews(context.packageName, R.layout.widget_habit_counter_host)
+            views.setImageViewBitmap(R.id.widget_canvas_image, bitmap)
+
+            val decIntent = Intent(context, HabitCounterWidgetProvider::class.java).apply {
+                action = ACTION_HABIT_DECREMENT
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            }
+            val incIntent = Intent(context, HabitCounterWidgetProvider::class.java).apply {
+                action = ACTION_HABIT_INCREMENT
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            }
+            val cfgIntent = Intent(context, WidgetConfigureActivity::class.java).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                putExtra(WidgetConfigureActivity.EXTRA_CATEGORY_ID, category.id)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            views.setOnClickPendingIntent(
+                R.id.habit_btn_minus,
+                PendingIntent.getBroadcast(
+                    context,
+                    appWidgetId + 50_000,
+                    decIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+            views.setOnClickPendingIntent(
+                R.id.habit_btn_plus,
+                PendingIntent.getBroadcast(
+                    context,
+                    appWidgetId + 60_000,
+                    incIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+            views.setOnClickPendingIntent(
+                R.id.habit_btn_center,
+                PendingIntent.getActivity(
+                    context,
+                    appWidgetId + 20_000,
+                    cfgIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+            return views
+        }
+
         val views = RemoteViews(context.packageName, R.layout.widget_atelier_host)
         views.setImageViewBitmap(R.id.widget_canvas_image, bitmap)
 
@@ -246,6 +340,17 @@ object AtelierWidgetUpdater {
                 context,
                 appWidgetId + 40_000,
                 cycle,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        } else if (category == WidgetCategory.SCREEN_TIME && !snapshot.hasUsagePermission) {
+            val permIntent = Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                data = android.net.Uri.parse("package:${context.packageName}")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            PendingIntent.getActivity(
+                context,
+                appWidgetId + 75_000,
+                permIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         } else {
@@ -268,7 +373,8 @@ object AtelierWidgetUpdater {
     private fun resolveDimensionsDp(
         context: Context,
         options: Bundle,
-        category: WidgetCategory
+        category: WidgetCategory,
+        config: WidgetConfig
     ): Pair<Int, Int> {
         val isLandscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
@@ -279,8 +385,10 @@ object AtelierWidgetUpdater {
         val width = if (isLandscape) maxW.takeIf { it > 0 } ?: minW else minW.takeIf { it > 0 } ?: maxW
         val height = if (isLandscape) minH.takeIf { it > 0 } ?: maxH else maxH.takeIf { it > 0 } ?: minH
 
-        val finalW = if (width > 20) width else category.defaultWidthDp
-        val finalH = if (height > 20) height else category.defaultHeightDp
+        val defaultW = if (category == WidgetCategory.RECENT_APPS && config.variantIndex == 3) 72 else category.defaultWidthDp
+        val defaultH = if (category == WidgetCategory.RECENT_APPS && config.variantIndex == 3) 268 else category.defaultHeightDp
+        val finalW = if (width > 20) width else defaultW
+        val finalH = if (height > 20) height else defaultH
         return finalW to finalH
     }
 
@@ -470,10 +578,12 @@ object AtelierWidgetUpdater {
         val manager = AppWidgetManager.getInstance(context)
         val sharedSnapshot = DeviceTelemetryReader.readSnapshot(context, 0)
         categories.forEach { category ->
-            val component = ComponentName(context, SmartLauncherBridge.providerClassFor(category))
-            val ids = manager.getAppWidgetIds(component)
-            ids.forEach { id ->
-                updateSingleWidget(context, manager, id, category, sharedSnapshot = sharedSnapshot)
+            SmartLauncherBridge.providerClassesFor(category).forEach { providerClass ->
+                val component = ComponentName(context, providerClass)
+                val ids = manager.getAppWidgetIds(component)
+                ids.forEach { id ->
+                    updateSingleWidget(context, manager, id, category, sharedSnapshot = sharedSnapshot)
+                }
             }
         }
     }
@@ -572,7 +682,9 @@ object AtelierWidgetUpdater {
     fun countPlacedWidgets(context: Context): Int {
         val manager = AppWidgetManager.getInstance(context)
         val themedCount = WidgetCategory.entries.sumOf { category ->
-            manager.getAppWidgetIds(ComponentName(context, SmartLauncherBridge.providerClassFor(category))).size
+            SmartLauncherBridge.providerClassesFor(category).sumOf { providerClass ->
+                manager.getAppWidgetIds(ComponentName(context, providerClass)).size
+            }
         }
         val customCount = manager.getAppWidgetIds(ComponentName(context, CustomStaticWidgetProvider::class.java)).size
         return themedCount + customCount

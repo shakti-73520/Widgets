@@ -139,6 +139,8 @@ object DeviceTelemetryReader {
         val resolvedIndex = ((quoteIndex % MANTRAS.size) + MANTRAS.size) % MANTRAS.size
         val mantra = MANTRAS[resolvedIndex]
 
+        val usage = readCachedUsage(context, now)
+
         return LiveDeviceSnapshot(
             timeMillis = now,
             hour12 = hour12,
@@ -173,7 +175,49 @@ object DeviceTelemetryReader {
             storagePercent = storagePercent,
             uptimeFormatted = uptimeFormatted,
             quoteText = mantra.text,
-            quoteAuthor = mantra.author
+            quoteAuthor = mantra.author,
+            hasUsagePermission = usage.hasPermission,
+            recentApps = usage.recentApps,
+            screenTimeTotalMins = usage.screenTimeTotalMins,
+            topUsageApps = usage.topApps
         )
+    }
+
+    private data class CachedUsage(
+        val fetchedAtMs: Long,
+        val hasPermission: Boolean,
+        val recentApps: List<com.example.model.RecentAppEntry>,
+        val screenTimeTotalMins: Int,
+        val topApps: List<com.example.model.AppUsageEntry>
+    )
+
+    @Volatile
+    private var cachedUsage: CachedUsage? = null
+
+    fun invalidateUsageCache() {
+        cachedUsage = null
+    }
+
+    private fun readCachedUsage(context: Context, nowMs: Long): CachedUsage {
+        val existing = cachedUsage
+        if (existing != null && (nowMs - existing.fetchedAtMs) in 0L..1_800L) {
+            return existing
+        }
+        val hasPerm = RecentAppsEngine.hasUsageAccessPermission(context)
+        val recent = if (hasPerm) RecentAppsEngine.getRecentApps(context, maxCount = 8) else emptyList()
+        val screenTime = if (hasPerm) {
+            RecentAppsEngine.readTodayScreenTime(context)
+        } else {
+            ScreenTimeData(hasPermission = false, totalMinutesToday = 0, topApps = emptyList())
+        }
+        val fresh = CachedUsage(
+            fetchedAtMs = nowMs,
+            hasPermission = hasPerm,
+            recentApps = recent,
+            screenTimeTotalMins = screenTime.totalMinutesToday,
+            topApps = screenTime.topApps
+        )
+        cachedUsage = fresh
+        return fresh
     }
 }

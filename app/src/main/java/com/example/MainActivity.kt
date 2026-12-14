@@ -18,10 +18,12 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Interests
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.RocketLaunch
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Interests
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.RocketLaunch
 import androidx.compose.material3.Icon
@@ -54,6 +56,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.screens.CollectionsLookbookScreen
 import com.example.ui.screens.CustomWidgetsScreen
 import com.example.ui.screens.GalleryScreen
+import com.example.ui.screens.IconPackStudioScreen
 import com.example.ui.screens.SmartLauncherHubScreen
 import com.example.ui.screens.WidgetStudioScreen
 import com.example.ui.theme.AtelierWidgetsTheme
@@ -139,7 +142,9 @@ private fun AtelierAppRoot(
             onPreviewSizeChange = viewModel::updatePreviewSize,
             onPrimaryAction = {
                 viewModel.requestPinToSmartLauncher(studioCategory, state.studioConfig)
-            }
+            },
+            iconVersion = state.iconVersion,
+            onIconsChanged = viewModel::notifyIconsChanged
         )
         return
     }
@@ -222,6 +227,7 @@ private fun AtelierAppRoot(
                         onSelectGlobalTheme = viewModel::selectGlobalTheme,
                         onSelectGalleryVariant = viewModel::selectGalleryVariant,
                         onSelectCountdownFormat = viewModel::selectDefaultCountdownFormat,
+                        onSelectRecentAppCount = viewModel::selectDefaultRecentAppCount,
                         onOpenStudio = { category -> viewModel.openStudio(category) },
                         onQuickPin = { category, config ->
                             viewModel.requestPinToSmartLauncher(category, config)
@@ -256,6 +262,13 @@ private fun AtelierAppRoot(
                         modifier = Modifier.weight(1f)
                     )
 
+                    StudioTab.ICON_PACK -> IconPackStudioScreen(
+                        iconVersion = state.iconVersion,
+                        onIconsChanged = viewModel::notifyIconsChanged,
+                        onShowMessage = viewModel::showSnackbarMessage,
+                        modifier = Modifier.weight(1f)
+                    )
+
                     StudioTab.LAUNCHER -> SmartLauncherHubScreen(
                         state = state,
                         onRefreshAllWidgets = viewModel::refreshAllHomeWidgets,
@@ -264,6 +277,7 @@ private fun AtelierAppRoot(
                         onToggleLiveSync = handleToggleLiveSync,
                         onOpenBatterySettings = viewModel::openBatteryUnrestrictedSettings,
                         onOpenExactAlarmSettings = viewModel::openExactAlarmSettings,
+                        onOpenUsageAccessSettings = viewModel::openUsageAccessSettings,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -276,5 +290,6 @@ private fun tabIcon(tab: StudioTab, selected: Boolean) = when (tab) {
     StudioTab.GALLERY -> if (selected) Icons.Filled.GridView else Icons.Outlined.GridView
     StudioTab.COLLECTIONS -> if (selected) Icons.Filled.Palette else Icons.Outlined.Palette
     StudioTab.CUSTOM -> if (selected) Icons.Filled.AutoAwesome else Icons.Outlined.AutoAwesome
+    StudioTab.ICON_PACK -> if (selected) Icons.Filled.Interests else Icons.Outlined.Interests
     StudioTab.LAUNCHER -> if (selected) Icons.Filled.RocketLaunch else Icons.Outlined.RocketLaunch
 }

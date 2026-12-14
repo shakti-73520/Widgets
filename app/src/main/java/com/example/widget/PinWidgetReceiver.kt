@@ -43,7 +43,7 @@ class PinWidgetReceiver : BroadcastReceiver() {
         val category = WidgetCategory.fromId(intent.getStringExtra(EXTRA_CATEGORY_ID))
         val config = WidgetConfig(
             theme = WidgetTheme.fromId(intent.getStringExtra(EXTRA_THEME_ID)),
-            variantIndex = intent.getIntExtra(EXTRA_VARIANT_INDEX, 0).coerceIn(0, 2),
+            variantIndex = intent.getIntExtra(EXTRA_VARIANT_INDEX, 0).coerceIn(0, category.variants.lastIndex.coerceAtLeast(0)),
             use24Hour = intent.getBooleanExtra(EXTRA_USE_24H, false),
             showSeconds = intent.getBooleanExtra(EXTRA_SHOW_SECONDS, false),
             showDetailRow = intent.getBooleanExtra(EXTRA_SHOW_DETAIL, true),
@@ -52,7 +52,17 @@ class PinWidgetReceiver : BroadcastReceiver() {
             quoteIndex = intent.getIntExtra(EXTRA_QUOTE_INDEX, 0),
             countdownTitle = intent.getStringExtra(EXTRA_COUNTDOWN_TITLE)?.takeIf { it.isNotBlank() } ?: "NEET",
             countdownTargetDate = intent.getStringExtra(EXTRA_COUNTDOWN_DATE)?.takeIf { it.isNotBlank() } ?: "2027-05-02",
-            countdownFormat = CountdownFormat.fromId(intent.getStringExtra(EXTRA_COUNTDOWN_FORMAT))
+            countdownFormat = CountdownFormat.fromId(intent.getStringExtra(EXTRA_COUNTDOWN_FORMAT)),
+            recentAppCount = intent.getIntExtra(EXTRA_RECENT_COUNT, 5).coerceIn(3, 8),
+            showAppLabels = intent.getBooleanExtra(EXTRA_SHOW_APP_LABELS, true),
+            screenTimeGoalMins = intent.getIntExtra(EXTRA_SCREEN_TIME_GOAL, 240).coerceIn(30, 720),
+            habitTitle = intent.getStringExtra(EXTRA_HABIT_TITLE)?.takeIf { it.isNotBlank() } ?: "Study Sessions",
+            habitCount = intent.getIntExtra(EXTRA_HABIT_COUNT, 0).coerceAtLeast(0),
+            habitTarget = intent.getIntExtra(EXTRA_HABIT_TARGET, 8).coerceIn(1, 99),
+            habitLastDateIso = WidgetConfigStore.todayIsoDate(),
+            noteTitle = intent.getStringExtra(EXTRA_NOTE_TITLE)?.takeIf { it.isNotBlank() } ?: "Daily Focus",
+            noteBody = intent.getStringExtra(EXTRA_NOTE_BODY)
+                ?: "Revise Physics formulas\nSolve 45 Biology MCQs\nReview Organic reactions"
         )
 
         if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
@@ -82,6 +92,14 @@ class PinWidgetReceiver : BroadcastReceiver() {
         const val EXTRA_COUNTDOWN_TITLE = "extra_countdown_title"
         const val EXTRA_COUNTDOWN_DATE = "extra_countdown_date"
         const val EXTRA_COUNTDOWN_FORMAT = "extra_countdown_format"
+        const val EXTRA_RECENT_COUNT = "extra_recent_count"
+        const val EXTRA_SHOW_APP_LABELS = "extra_show_app_labels"
+        const val EXTRA_SCREEN_TIME_GOAL = "extra_screen_time_goal"
+        const val EXTRA_HABIT_TITLE = "extra_habit_title"
+        const val EXTRA_HABIT_COUNT = "extra_habit_count"
+        const val EXTRA_HABIT_TARGET = "extra_habit_target"
+        const val EXTRA_NOTE_TITLE = "extra_note_title"
+        const val EXTRA_NOTE_BODY = "extra_note_body"
         const val EXTRA_CUSTOM_STATIC_ID = "extra_custom_static_id"
         const val EXTRA_CUSTOM_STATIC_ROTATION = "extra_custom_static_rotation"
         const val EXTRA_CUSTOM_STATIC_TOKEN = "extra_custom_static_token"

@@ -126,17 +126,26 @@ object WidgetSurfacePainter {
         width: Float,
         height: Float,
         theme: WidgetTheme,
-        config: WidgetConfig
+        config: WidgetConfig,
+        hideRoyalCrown: Boolean = false
     ): ChassisBounds {
         if (theme == WidgetTheme.ROYAL_HELM) {
-            return drawRoyalHelmChassis(context, canvas, width, height, config)
+            return drawRoyalHelmChassis(context, canvas, width, height, config, hideRoyalCrown = hideRoyalCrown)
         }
 
         val minDim = min(width, height)
-        val pad = (minDim * 0.045f).coerceIn(4f, 18f)
+        val pad = if (hideRoyalCrown) {
+            (minDim * 0.026f).coerceIn(2f, 10f)
+        } else {
+            (minDim * 0.045f).coerceIn(4f, 18f)
+        }
         val outerRect = RectF(pad, pad, width - pad, height - pad)
-        val cornerRadius = (minDim * (0.14f + 0.16f * config.cornerRadiusFactor)).coerceIn(14f, minDim * 0.42f)
-        val bezelThickness = (minDim * 0.055f).coerceIn(5f, 18f)
+        val cornerRadius = (minDim * (0.14f + 0.16f * config.cornerRadiusFactor)).coerceIn(12f, minDim * 0.42f)
+        val bezelThickness = if (hideRoyalCrown) {
+            (minDim * 0.046f).coerceIn(4f, 13f)
+        } else {
+            (minDim * 0.055f).coerceIn(5f, 18f)
+        }
         val opacity = config.surfaceOpacity.coerceIn(0.65f, 1f)
 
         // 1. Soft grounded shadow beneath the sculpted chassis
@@ -228,12 +237,13 @@ object WidgetSurfacePainter {
         // 5. External bezel ornaments
         drawThemeHardwareOrnaments(canvas, outerRect, innerRect, bezelThickness, theme, opacity)
 
-        val contentPad = (minDim * 0.065f).coerceIn(8f, 24f)
+        val contentPadX = if (hideRoyalCrown) (minDim * 0.045f).coerceIn(5f, 16f) else (minDim * 0.065f).coerceIn(8f, 24f)
+        val contentPadY = if (hideRoyalCrown) (minDim * 0.032f).coerceIn(3f, 12f) else contentPadX
         val content = RectF(
-            innerRect.left + contentPad,
-            innerRect.top + contentPad,
-            innerRect.right - contentPad,
-            innerRect.bottom - contentPad
+            innerRect.left + contentPadX,
+            innerRect.top + contentPadY,
+            innerRect.right - contentPadX,
+            innerRect.bottom - contentPadY
         )
         return ChassisBounds(
             contentBounds = content,
@@ -247,7 +257,8 @@ object WidgetSurfacePainter {
         canvas: Canvas,
         width: Float,
         height: Float,
-        config: WidgetConfig
+        config: WidgetConfig,
+        hideRoyalCrown: Boolean = false
     ): ChassisBounds {
         val frameBmp = WidgetAssetCache.getRoyalWideFrame(context)
         val opacity = config.surfaceOpacity.coerceIn(0.65f, 1f)
@@ -257,7 +268,8 @@ object WidgetSurfacePainter {
         val aspect = width / height.coerceAtLeast(1f)
 
         // Native 4x2 / wide banner ratio -> draw exact 100% pixel-identical Royal Helm 3D frame!
-        if (frameBmp != null && aspect in 1.28f..1.92f) {
+        // Skip when hideRoyalCrown == true (e.g. Recent Apps dock without the top chakra/wheel).
+        if (!hideRoyalCrown && frameBmp != null && aspect in 1.28f..1.92f) {
             val dst = RectF(0f, 0f, width, height)
             canvas.drawBitmap(frameBmp, null, dst, bitmapPaint)
             val content = RectF(
@@ -280,19 +292,28 @@ object WidgetSurfacePainter {
             )
         }
 
-        // For tall (1x1, 2x2, 4x3) or ultra-wide (2x1, 4x1) aspect ratios:
-        // Draw precision color-matched 3D glossy cobalt bezel + warm stitched parchment
-        // AND composite the real 3D golden helm crown & crimson riveted clasps cleanly un-distorted!
+        // For crown-free dock OR tall (1x1, 2x2, 4x3) / ultra-wide (2x1, 4x1) aspect ratios:
+        // Draw precision color-matched 3D glossy cobalt bezel + warm stitched parchment + crimson rivets!
         val minDim = min(width, height)
-        val crownHeight = if (minDim < 180f) minDim * 0.24f else (minDim * 0.26f).coerceIn(28f, height * 0.34f)
-        val topBezelY = crownHeight * 0.62f
-        val sidePad = (minDim * 0.05f).coerceIn(5f, 18f)
-        val bottomPad = (minDim * 0.04f).coerceIn(4f, 14f)
+        val crownHeight = if (hideRoyalCrown) {
+            0f
+        } else if (minDim < 180f) {
+            minDim * 0.24f
+        } else {
+            (minDim * 0.26f).coerceIn(28f, height * 0.34f)
+        }
+        val sidePad = if (hideRoyalCrown) (minDim * 0.032f).coerceIn(3f, 12f) else (minDim * 0.05f).coerceIn(5f, 18f)
+        val bottomPad = if (hideRoyalCrown) (minDim * 0.025f).coerceIn(2f, 9f) else (minDim * 0.04f).coerceIn(4f, 14f)
+        val topBezelY = if (hideRoyalCrown) bottomPad else crownHeight * 0.62f
 
         val outerRect = RectF(sidePad, topBezelY, width - sidePad, height - bottomPad)
         val radius = (min(outerRect.width(), outerRect.height()) * (0.16f + 0.14f * config.cornerRadiusFactor))
-            .coerceIn(18f, min(outerRect.width(), outerRect.height()) * 0.36f)
-        val bezelThick = (min(outerRect.width(), outerRect.height()) * 0.068f).coerceIn(7f, 20f)
+            .coerceIn(14f, min(outerRect.width(), outerRect.height()) * 0.36f)
+        val bezelThick = if (hideRoyalCrown) {
+            (min(outerRect.width(), outerRect.height()) * 0.056f).coerceIn(5f, 15f)
+        } else {
+            (min(outerRect.width(), outerRect.height()) * 0.068f).coerceIn(7f, 20f)
+        }
 
         // Soft drop shadow
         val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -363,7 +384,11 @@ object WidgetSurfacePainter {
         canvas.drawRoundRect(innerRect, innerR, innerR, innerLip)
 
         // Signature warm-tan dashed stitched border
-        val stitchInset = (minDim * 0.042f).coerceIn(6f, 15f)
+        val stitchInset = if (hideRoyalCrown) {
+            (minDim * 0.032f).coerceIn(4f, 11f)
+        } else {
+            (minDim * 0.042f).coerceIn(6f, 15f)
+        }
         val stitchRect = RectF(
             innerRect.left + stitchInset,
             innerRect.top + stitchInset,
@@ -426,8 +451,8 @@ object WidgetSurfacePainter {
             drawRoyalSideClasp(canvas, outerRect.right + claspW * 0.16f, cy, claspW, claspH, isLeft = false, opacity = opacity)
         }
 
-        // Composite the REAL 3D golden helm + blue/gold wings crown un-stretched at top center!
-        if (frameBmp != null) {
+        // Composite the REAL 3D golden helm + blue/gold wings crown un-stretched at top center (unless hidden)!
+        if (!hideRoyalCrown && frameBmp != null) {
             // In 1000x640 frame_royal_helm_wide.png, the crown & wings occupy x=240..760 (520px), y=0..232 (232px)
             // Aspect ratio = 520 / 232 = 2.24
             val srcCrown = Rect(242, 0, 758, 224)
@@ -451,9 +476,17 @@ object WidgetSurfacePainter {
             canvas.restore()
         }
 
-        val contentPadX = stitchInset + claspW * 0.35f
-        val contentPadTop = stitchInset + (if (minDim < 180f) crownHeight * 0.36f else crownHeight * 0.48f)
-        val contentPadBot = stitchInset + bezelThick * 0.25f
+        val contentPadX = stitchInset + claspW * (if (hideRoyalCrown) 0.22f else 0.35f)
+        val contentPadTop = if (hideRoyalCrown) {
+            stitchInset + bezelThick * 0.12f
+        } else {
+            stitchInset + (if (minDim < 180f) crownHeight * 0.36f else crownHeight * 0.48f)
+        }
+        val contentPadBot = if (hideRoyalCrown) {
+            stitchInset + bezelThick * 0.12f
+        } else {
+            stitchInset + bezelThick * 0.25f
+        }
         val content = RectF(
             innerRect.left + contentPadX,
             innerRect.top + contentPadTop,

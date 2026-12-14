@@ -101,6 +101,59 @@ enum class WidgetCategory(
             VariantMeta(1, "Chrono Tiles", "Precision modular cards for each unit (Months, Weeks, Days, Hours, Live)"),
             VariantMeta(2, "Horizon Bar", "Your chosen countdown format paired with a sculpted progress track")
         )
+    ),
+    RECENT_APPS(
+        id = "recent_apps",
+        title = "Live Recent Apps",
+        shortTitle = "Recent Apps",
+        subtitle = "Live 3–8 recently used apps (filters Smart Launcher & keyboard) with Icon Pack & custom icon support",
+        defaultWidthDp = 336,
+        defaultHeightDp = 72,
+        variants = listOf(
+            VariantMeta(0, "Dock Strip", "Clean sculpted icon row without chakra on Royal Helm"),
+            VariantMeta(1, "Soft Wells", "Icons nested in recessed tonal cushions inside your theme"),
+            VariantMeta(2, "Compact Shelf", "Ultra-tight edge-to-edge dock for maximum icon size"),
+            VariantMeta(3, "1×4 Vertical", "Vertical strip rail that stacks recent app icons cleanly top-to-bottom")
+        )
+    ),
+    SCREEN_TIME(
+        id = "screen_time",
+        title = "Daily Screen Time",
+        shortTitle = "Screen Time",
+        subtitle = "Live today's screen time, focus goal dial & top apps breakdown (excludes launcher & keyboard)",
+        defaultWidthDp = 320,
+        defaultHeightDp = 186,
+        variants = listOf(
+            VariantMeta(0, "Focus Dial", "Live total screen time dial paired with top 3 apps today"),
+            VariantMeta(1, "Top Apps Bars", "Ranked horizontal usage bars with exact minutes per app"),
+            VariantMeta(2, "Compact Meter", "Clean today's total screen time vs daily focus limit")
+        )
+    ),
+    HABIT_COUNTER(
+        id = "habit_counter",
+        title = "Habit Tally",
+        shortTitle = "Habit Tally",
+        subtitle = "Interactive home screen + / − daily counter with auto-midnight reset & streak badge",
+        defaultWidthDp = 225,
+        defaultHeightDp = 136,
+        variants = listOf(
+            VariantMeta(0, "Tally Plaque", "Sculpted − / + controls with bold live count & streak seal"),
+            VariantMeta(1, "Progress Ring", "Circular goal gauge flanked by tactile − and + buttons"),
+            VariantMeta(2, "Milestone Bar", "Horizontal target track with instant − / + tap triggers")
+        )
+    ),
+    QUICK_NOTE(
+        id = "quick_note",
+        title = "Sticky Note",
+        shortTitle = "Sticky Note",
+        subtitle = "Pin formulas, revision checklists, or daily priorities in your active theme — add multiple notes",
+        defaultWidthDp = 310,
+        defaultHeightDp = 185,
+        variants = listOf(
+            VariantMeta(0, "Parchment Note", "Editorial lined note card with bold sculpted header"),
+            VariantMeta(1, "Focus Checklist", "Clean bulleted priority lines with accented check markers"),
+            VariantMeta(2, "Pinned Memo", "Centered highlight plaque for a key formula or reminder")
+        )
     );
 
     companion object {
@@ -354,9 +407,10 @@ data class SizePreset(
 
 val WIDGET_SIZE_PRESETS = listOf(
     SizePreset("Micro", "1×1", 104, 104),
+    SizePreset("Vertical Rail", "1×4", 72, 268),
     SizePreset("Compact Pill", "2×1", 220, 108),
     SizePreset("Square Tile", "2×2", 190, 190),
-    SizePreset("Wide Strip", "4×1", 336, 108),
+    SizePreset("Icon Dock", "4×1", 336, 72),
     SizePreset("Wide Plaque", "4×2", 330, 208),
     SizePreset("Studio Tall", "4×3", 330, 265)
 )
@@ -452,6 +506,19 @@ enum class CountdownFormat(
     }
 }
 
+data class RecentAppEntry(
+    val packageName: String,
+    val appLabel: String,
+    val lastUsedMs: Long
+)
+
+data class AppUsageEntry(
+    val packageName: String,
+    val appLabel: String,
+    val minutesToday: Int,
+    val shareFraction: Float
+)
+
 data class WidgetConfig(
     val theme: WidgetTheme = WidgetTheme.ROYAL_HELM,
     val variantIndex: Int = 0,
@@ -463,7 +530,17 @@ data class WidgetConfig(
     val quoteIndex: Int = 0,
     val countdownTitle: String = "NEET",
     val countdownTargetDate: String = "2027-05-02",
-    val countdownFormat: CountdownFormat = CountdownFormat.DAYS
+    val countdownFormat: CountdownFormat = CountdownFormat.DAYS,
+    val recentAppCount: Int = 5,
+    val showAppLabels: Boolean = false,
+    val screenTimeGoalMins: Int = 240,
+    val habitTitle: String = "Study Sessions",
+    val habitCount: Int = 0,
+    val habitTarget: Int = 8,
+    val habitStreak: Int = 0,
+    val habitLastDateIso: String = "",
+    val noteTitle: String = "Daily Focus",
+    val noteBody: String = "Revise Physics formulas\nSolve 45 Biology MCQs\nReview Organic reactions"
 )
 
 data class LiveDeviceSnapshot(
@@ -500,7 +577,11 @@ data class LiveDeviceSnapshot(
     val storagePercent: Int,
     val uptimeFormatted: String,
     val quoteText: String,
-    val quoteAuthor: String
+    val quoteAuthor: String,
+    val hasUsagePermission: Boolean = false,
+    val recentApps: List<RecentAppEntry> = emptyList(),
+    val screenTimeTotalMins: Int = 0,
+    val topUsageApps: List<AppUsageEntry> = emptyList()
 )
 
 fun classifyWidgetSize(widthDp: Int, heightDp: Int): WidgetSizeClass {

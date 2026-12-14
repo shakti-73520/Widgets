@@ -36,7 +36,10 @@ object SmartLauncherBridge {
         "ginlemon.flowerpro"
     )
 
-    fun providerClassFor(category: WidgetCategory): Class<out BaseAtelierWidgetProvider> = when (category) {
+    fun providerClassFor(
+        category: WidgetCategory,
+        variantIndex: Int = 0
+    ): Class<out BaseAtelierWidgetProvider> = when (category) {
         WidgetCategory.CLOCK -> ClockWidgetProvider::class.java
         WidgetCategory.BATTERY -> BatteryWidgetProvider::class.java
         WidgetCategory.CALENDAR -> CalendarWidgetProvider::class.java
@@ -44,6 +47,22 @@ object SmartLauncherBridge {
         WidgetCategory.MANTRA -> MantraWidgetProvider::class.java
         WidgetCategory.COCKPIT -> CockpitWidgetProvider::class.java
         WidgetCategory.COUNTDOWN -> CountdownWidgetProvider::class.java
+        WidgetCategory.RECENT_APPS -> if (variantIndex == 3) {
+            RecentAppsVerticalWidgetProvider::class.java
+        } else {
+            RecentAppsWidgetProvider::class.java
+        }
+        WidgetCategory.SCREEN_TIME -> ScreenTimeWidgetProvider::class.java
+        WidgetCategory.HABIT_COUNTER -> HabitCounterWidgetProvider::class.java
+        WidgetCategory.QUICK_NOTE -> QuickNoteWidgetProvider::class.java
+    }
+
+    fun providerClassesFor(category: WidgetCategory): List<Class<out BaseAtelierWidgetProvider>> = when (category) {
+        WidgetCategory.RECENT_APPS -> listOf(
+            RecentAppsWidgetProvider::class.java,
+            RecentAppsVerticalWidgetProvider::class.java
+        )
+        else -> listOf(providerClassFor(category))
     }
 
     fun categoryForProviderClassName(className: String?): WidgetCategory = when {
@@ -53,6 +72,11 @@ object SmartLauncherBridge {
         className?.endsWith("MantraWidgetProvider") == true -> WidgetCategory.MANTRA
         className?.endsWith("CockpitWidgetProvider") == true -> WidgetCategory.COCKPIT
         className?.endsWith("CountdownWidgetProvider") == true -> WidgetCategory.COUNTDOWN
+        className?.endsWith("RecentAppsVerticalWidgetProvider") == true -> WidgetCategory.RECENT_APPS
+        className?.endsWith("RecentAppsWidgetProvider") == true -> WidgetCategory.RECENT_APPS
+        className?.endsWith("ScreenTimeWidgetProvider") == true -> WidgetCategory.SCREEN_TIME
+        className?.endsWith("HabitCounterWidgetProvider") == true -> WidgetCategory.HABIT_COUNTER
+        className?.endsWith("QuickNoteWidgetProvider") == true -> WidgetCategory.QUICK_NOTE
         else -> WidgetCategory.CLOCK
     }
 
@@ -117,7 +141,10 @@ object SmartLauncherBridge {
             )
         }
 
-        val providerComponent = ComponentName(context, providerClassFor(category))
+        val providerComponent = ComponentName(context, providerClassFor(category, config.variantIndex))
+        val isVerticalRecent = (category == WidgetCategory.RECENT_APPS && config.variantIndex == 3)
+        val previewW = if (isVerticalRecent) 72 else category.defaultWidthDp
+        val previewH = if (isVerticalRecent) 268 else category.defaultHeightDp
 
         // Build live sculpted RemoteViews preview for the Smart Launcher 6 pin dialog
         val previewBundle = Bundle()
@@ -128,9 +155,9 @@ object SmartLauncherBridge {
                 category = category,
                 config = config,
                 snapshot = snapshot,
-                widthDp = category.defaultWidthDp,
-                heightDp = category.defaultHeightDp,
-                forRemoteViews = true
+                widthDp = previewW,
+                heightDp = previewH,
+                forRemoteViews = (category != WidgetCategory.RECENT_APPS)
             )
             val previewViews = RemoteViews(context.packageName, R.layout.widget_atelier_host).apply {
                 setImageViewBitmap(R.id.widget_canvas_image, previewBitmap)
@@ -154,6 +181,14 @@ object SmartLauncherBridge {
             putExtra(PinWidgetReceiver.EXTRA_COUNTDOWN_TITLE, config.countdownTitle)
             putExtra(PinWidgetReceiver.EXTRA_COUNTDOWN_DATE, config.countdownTargetDate)
             putExtra(PinWidgetReceiver.EXTRA_COUNTDOWN_FORMAT, config.countdownFormat.id)
+            putExtra(PinWidgetReceiver.EXTRA_RECENT_COUNT, config.recentAppCount)
+            putExtra(PinWidgetReceiver.EXTRA_SHOW_APP_LABELS, config.showAppLabels)
+            putExtra(PinWidgetReceiver.EXTRA_SCREEN_TIME_GOAL, config.screenTimeGoalMins)
+            putExtra(PinWidgetReceiver.EXTRA_HABIT_TITLE, config.habitTitle)
+            putExtra(PinWidgetReceiver.EXTRA_HABIT_COUNT, config.habitCount)
+            putExtra(PinWidgetReceiver.EXTRA_HABIT_TARGET, config.habitTarget)
+            putExtra(PinWidgetReceiver.EXTRA_NOTE_TITLE, config.noteTitle)
+            putExtra(PinWidgetReceiver.EXTRA_NOTE_BODY, config.noteBody)
         }
 
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or

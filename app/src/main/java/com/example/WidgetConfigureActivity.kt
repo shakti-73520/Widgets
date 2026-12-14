@@ -6,13 +6,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.data.DeviceTelemetryReader
+import com.example.data.IconPackManager
 import com.example.data.WidgetConfigStore
 import com.example.model.WidgetCategory
 import com.example.ui.screens.WidgetStudioScreen
@@ -51,15 +56,35 @@ class WidgetConfigureActivity : ComponentActivity() {
             SmartLauncherBridge.categoryForProviderClassName(providerInfo?.provider?.className)
         }
 
-        val initialConfig = WidgetConfigStore.loadWidgetConfig(this, appWidgetId, category)
+        val isVerticalProvider = providerInfo?.provider?.className?.endsWith("RecentAppsVerticalWidgetProvider") == true
+        val initialConfig = WidgetConfigStore.loadWidgetConfig(
+            context = this,
+            appWidgetId = appWidgetId,
+            fallbackCategory = category,
+            fallbackVariantIndex = if (isVerticalProvider) 3 else 0
+        )
 
         setContent {
             AtelierWidgetsTheme {
                 var config by remember { mutableStateOf(initialConfig) }
-                var previewW by remember { mutableIntStateOf(category.defaultWidthDp) }
-                var previewH by remember { mutableIntStateOf(category.defaultHeightDp) }
+                val startVertical = category == WidgetCategory.RECENT_APPS && (isVerticalProvider || initialConfig.variantIndex == 3)
+                var previewW by remember { mutableIntStateOf(if (startVertical) 72 else category.defaultWidthDp) }
+                var previewH by remember { mutableIntStateOf(if (startVertical) 268 else category.defaultHeightDp) }
+                var iconVersion by remember { mutableIntStateOf(0) }
                 var snapshot by remember {
                     mutableStateOf(DeviceTelemetryReader.readSnapshot(this@WidgetConfigureActivity, config.quoteIndex))
+                }
+                val lifecycleOwner = LocalLifecycleOwner.current
+
+                DisposableEffect(lifecycleOwner) {
+                    val observer = LifecycleEventObserver { _, event ->
+                        if (event == Lifecycle.Event.ON_RESUME) {
+                            DeviceTelemetryReader.invalidateUsageCache()
+                            snapshot = DeviceTelemetryReader.readSnapshot(this@WidgetConfigureActivity, config.quoteIndex)
+                        }
+                    }
+                    lifecycleOwner.lifecycle.addObserver(observer)
+                    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
 
                 LaunchedEffect(config.quoteIndex) {
@@ -79,7 +104,20 @@ class WidgetConfigureActivity : ComponentActivity() {
                     primaryActionLabel = "Apply to Home Screen Widget",
                     isConfigureMode = true,
                     onBack = { finish() },
-                    onConfigChange = { transform -> config = transform(config) },
+                    onConfigChange = { transform ->
+                        val prevVariant = config.variantIndex
+                        val next = transform(config)
+                        config = next
+                        if (category == WidgetCategory.RECENT_APPS) {
+                            if (prevVariant != 3 && next.variantIndex == 3) {
+                                previewW = 72
+                                previewH = 268
+                            } else if (prevVariant == 3 && next.variantIndex != 3) {
+                                previewW = category.defaultWidthDp
+                                previewH = category.defaultHeightDp
+                            }
+                        }
+                    },
                     onPreviewSizeChange = { w, h ->
                         previewW = w
                         previewH = h
@@ -99,6 +137,15 @@ class WidgetConfigureActivity : ComponentActivity() {
                         val resultValue = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                         setResult(RESULT_OK, resultValue)
                         finish()
+                    },
+                    iconVersion = iconVersion,
+                    onIconsChanged = {
+                        IconPackManager.clearCaches()
+                        iconVersion++
+                        AtelierWidgetUpdater.refreshCategories(
+                            this@WidgetConfigureActivity,
+                            setOf(WidgetCategory.RECENT_APPS)
+                        )
                     }
                 )
             }
