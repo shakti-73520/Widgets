@@ -1,0 +1,515 @@
+package com.example.model
+
+import android.graphics.Color as AndroidColor
+
+enum class WidgetCategory(
+    val id: String,
+    val title: String,
+    val shortTitle: String,
+    val subtitle: String,
+    val defaultWidthDp: Int,
+    val defaultHeightDp: Int,
+    val variants: List<VariantMeta>
+) {
+    CLOCK(
+        id = "clock",
+        title = "Chronograph Clock",
+        shortTitle = "Clock",
+        subtitle = "Live timepieces in sculpted digital, analog dial, and dual-horizon editions",
+        defaultWidthDp = 330,
+        defaultHeightDp = 208,
+        variants = listOf(
+            VariantMeta(0, "Grand Digital", "Sculpted numerals with daylight phase & date plaque"),
+            VariantMeta(1, "Atelier Analog", "Precision watch dial with 60-tick chapter ring & hands"),
+            VariantMeta(2, "Dual Horizon", "Local chronometer paired with UTC & day progress arc")
+        )
+    ),
+    BATTERY(
+        id = "battery",
+        title = "Power Cell",
+        shortTitle = "Battery",
+        subtitle = "Full-container live charge fill across every theme with split-contrast numerals",
+        defaultWidthDp = 330,
+        defaultHeightDp = 208,
+        variants = listOf(
+            VariantMeta(0, "Full Container", "Whole inner container fills live with split-contrast percentage"),
+            VariantMeta(1, "Fill & Telemetry", "Full-container fill paired with live thermal & voltage stats"),
+            VariantMeta(2, "Liquid Capsule", "Full-container tint with sculpted 3D golden battery capsule")
+        )
+    ),
+    CALENDAR(
+        id = "calendar",
+        title = "Editorial Calendar",
+        shortTitle = "Calendar",
+        subtitle = "Month grid, tactile desk flip-folio, and year-elapsed dot matrix",
+        defaultWidthDp = 310,
+        defaultHeightDp = 240,
+        variants = listOf(
+            VariantMeta(0, "Editorial Month", "Full crisp calendar grid with accented today seal"),
+            VariantMeta(1, "Flip Folio", "Split desk-calendar leaf with bold numeral & week stamp"),
+            VariantMeta(2, "Year Matrix", "365-day progress visual bar & seasonal milestone counter")
+        )
+    ),
+    TELEMETRY(
+        id = "telemetry",
+        title = "Device Telemetry",
+        shortTitle = "Telemetry",
+        subtitle = "Real-time RAM, internal storage, and uptime instrument gauges",
+        defaultWidthDp = 310,
+        defaultHeightDp = 165,
+        variants = listOf(
+            VariantMeta(0, "Twin Dials", "Dual precision rotary meters for RAM & internal storage"),
+            VariantMeta(1, "Command Bars", "Horizontal instrument tracks with GB breakdown & uptime"),
+            VariantMeta(2, "Cockpit Matrix", "High-density quad readout for RAM, storage, battery & uptime")
+        )
+    ),
+    MANTRA(
+        id = "mantra",
+        title = "Atelier Mantra",
+        shortTitle = "Mantra",
+        subtitle = "Curated design & focus philosophy plaques with tap-to-cycle refresh",
+        defaultWidthDp = 310,
+        defaultHeightDp = 155,
+        variants = listOf(
+            VariantMeta(0, "Typographic Plaque", "Ornamental serif quote with author line & cycle seal"),
+            VariantMeta(1, "Focus Stamp", "Bold editorial manifesto card with daily sequence stamp"),
+            VariantMeta(2, "Zen Card", "Balanced meditative composition with filigree divider")
+        )
+    ),
+    COCKPIT(
+        id = "cockpit",
+        title = "Master Cockpit",
+        shortTitle = "Cockpit",
+        subtitle = "All-in-one sculpted dashboard uniting live time, date, battery, and storage",
+        defaultWidthDp = 320,
+        defaultHeightDp = 210,
+        variants = listOf(
+            VariantMeta(0, "Master Dashboard", "Flagship multi-zone plaque with time, cell & storage"),
+            VariantMeta(1, "Command Strip", "Sleek horizontal telemetry bar for top-of-home placement"),
+            VariantMeta(2, "Bento Quad", "Four precision modular tiles inside one unified bezel")
+        )
+    ),
+    COUNTDOWN(
+        id = "countdown",
+        title = "Event Countdown",
+        shortTitle = "Countdown",
+        subtitle = "Compact, adjustable countdown (Months, Weeks, Days, Live & all combinations) in your active theme",
+        defaultWidthDp = 210,
+        defaultHeightDp = 136,
+        variants = listOf(
+            VariantMeta(0, "Atelier Seal", "Sculpted hero plaque with event seal pill, chosen unit format & target date"),
+            VariantMeta(1, "Chrono Tiles", "Precision modular cards for each unit (Months, Weeks, Days, Hours, Live)"),
+            VariantMeta(2, "Horizon Bar", "Your chosen countdown format paired with a sculpted progress track")
+        )
+    );
+
+    companion object {
+        fun fromId(id: String?): WidgetCategory =
+            entries.firstOrNull { it.id == id } ?: CLOCK
+    }
+}
+
+enum class ThemeFamily(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val badge: String,
+    val supportsColorPalette: Boolean
+) {
+    ROYAL_HELM(
+        id = "royal_helm_family",
+        title = "Royal Helm",
+        subtitle = "Signature 3D glossy cobalt bezel, golden ship-wheel crown, crimson rivets & stitched cream parchment.",
+        badge = "SIGNATURE 3D",
+        supportsColorPalette = false
+    ),
+    ATELIER_CLASSIC(
+        id = "atelier_classic_family",
+        title = "Atelier Classic",
+        subtitle = "Machined metallic bezel & architectural enamel faceplates. Tap inside to switch between 6 color finishes.",
+        badge = "6 COLOR FINISHES",
+        supportsColorPalette = true
+    );
+
+    fun themes(): List<WidgetTheme> = when (this) {
+        ROYAL_HELM -> listOf(WidgetTheme.ROYAL_HELM)
+        ATELIER_CLASSIC -> listOf(
+            WidgetTheme.HOROLOGIUM,
+            WidgetTheme.OBSIDIAN_CHRONO,
+            WidgetTheme.KYOTO_CERAMIC,
+            WidgetTheme.SOLSTICE_GLASS,
+            WidgetTheme.BAUHAUS_BRAUN,
+            WidgetTheme.BOTANICA_COPPER
+        )
+    }
+
+    fun defaultTheme(): WidgetTheme = themes().first()
+}
+
+enum class CustomStaticWidget(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val badge: String,
+    val defaultWidthDp: Int,
+    val defaultHeightDp: Int
+) {
+    BHAGAVAD_GITA_6_5(
+        id = "bhagavad_gita_6_5",
+        title = "Bhagavad Gita 6.5",
+        subtitle = "Static handcrafted Sanskrit plaque — pixel-exact artwork, zero edits required, resizes cleanly on any home screen.",
+        badge = "STATIC PLAQUE",
+        defaultWidthDp = 265,
+        defaultHeightDp = 210
+    );
+
+    companion object {
+        fun fromId(id: String?): CustomStaticWidget =
+            entries.firstOrNull { it.id == id } ?: BHAGAVAD_GITA_6_5
+    }
+}
+
+data class VariantMeta(
+    val index: Int,
+    val name: String,
+    val description: String
+)
+
+enum class WidgetTheme(
+    val id: String,
+    val title: String,
+    val tagline: String,
+    val isDark: Boolean,
+    val bezelStart: Int,
+    val bezelMid: Int,
+    val bezelEnd: Int,
+    val faceStart: Int,
+    val faceEnd: Int,
+    val innerBorder: Int,
+    val primaryInk: Int,
+    val secondaryInk: Int,
+    val accentPrimary: Int,
+    val accentSecondary: Int,
+    val ornamentTint: Int,
+    val highlightRim: Int,
+    val shadowTint: Int
+) {
+    ROYAL_HELM(
+        id = "royal_helm",
+        title = "Royal Helm",
+        tagline = "Cobalt Bezel, Gold Helm & Cream Parchment",
+        isDark = false,
+        bezelStart = AndroidColor.parseColor("#358BE6"),
+        bezelMid = AndroidColor.parseColor("#1B5CB2"),
+        bezelEnd = AndroidColor.parseColor("#0D3675"),
+        faceStart = AndroidColor.parseColor("#FCF3DC"),
+        faceEnd = AndroidColor.parseColor("#F3E1B9"),
+        innerBorder = AndroidColor.parseColor("#B68852"),
+        primaryInk = AndroidColor.parseColor("#5A2D12"),
+        secondaryInk = AndroidColor.parseColor("#4D260F"),
+        accentPrimary = AndroidColor.parseColor("#D43B2C"),
+        accentSecondary = AndroidColor.parseColor("#E3A62E"),
+        ornamentTint = AndroidColor.parseColor("#D29B34"),
+        highlightRim = AndroidColor.parseColor("#FFF5D6"),
+        shadowTint = AndroidColor.parseColor("#5C2A1004")
+    ),
+    HOROLOGIUM(
+        id = "horologium",
+        title = "Horologium",
+        tagline = "Swiss Brass & Ivory Enamel",
+        isDark = false,
+        bezelStart = AndroidColor.parseColor("#E6C88B"),
+        bezelMid = AndroidColor.parseColor("#B68B44"),
+        bezelEnd = AndroidColor.parseColor("#7C5A23"),
+        faceStart = AndroidColor.parseColor("#FBF6EA"),
+        faceEnd = AndroidColor.parseColor("#EFE3C8"),
+        innerBorder = AndroidColor.parseColor("#C7A35D"),
+        primaryInk = AndroidColor.parseColor("#251B10"),
+        secondaryInk = AndroidColor.parseColor("#6C583D"),
+        accentPrimary = AndroidColor.parseColor("#1D4B7A"),
+        accentSecondary = AndroidColor.parseColor("#C59338"),
+        ornamentTint = AndroidColor.parseColor("#D4AC5D"),
+        highlightRim = AndroidColor.parseColor("#FFF6DE"),
+        shadowTint = AndroidColor.parseColor("#55241404")
+    ),
+    OBSIDIAN_CHRONO(
+        id = "obsidian",
+        title = "Obsidian Chrono",
+        tagline = "Machined Titanium & Ember",
+        isDark = true,
+        bezelStart = AndroidColor.parseColor("#474E5A"),
+        bezelMid = AndroidColor.parseColor("#23272F"),
+        bezelEnd = AndroidColor.parseColor("#111318"),
+        faceStart = AndroidColor.parseColor("#171A20"),
+        faceEnd = AndroidColor.parseColor("#0D0F13"),
+        innerBorder = AndroidColor.parseColor("#353C47"),
+        primaryInk = AndroidColor.parseColor("#F4F6FA"),
+        secondaryInk = AndroidColor.parseColor("#8D97A8"),
+        accentPrimary = AndroidColor.parseColor("#FF6B2B"),
+        accentSecondary = AndroidColor.parseColor("#FFB347"),
+        ornamentTint = AndroidColor.parseColor("#6B7484"),
+        highlightRim = AndroidColor.parseColor("#66A5B4CC"),
+        shadowTint = AndroidColor.parseColor("#99000000")
+    ),
+    KYOTO_CERAMIC(
+        id = "kyoto",
+        title = "Kyoto Ceramic",
+        tagline = "Washi Stone & Indigo Lacquer",
+        isDark = false,
+        bezelStart = AndroidColor.parseColor("#293C5B"),
+        bezelMid = AndroidColor.parseColor("#1B2840"),
+        bezelEnd = AndroidColor.parseColor("#111A2B"),
+        faceStart = AndroidColor.parseColor("#F5F2E8"),
+        faceEnd = AndroidColor.parseColor("#E8E2D0"),
+        innerBorder = AndroidColor.parseColor("#C8A85A"),
+        primaryInk = AndroidColor.parseColor("#1A2334"),
+        secondaryInk = AndroidColor.parseColor("#5A6578"),
+        accentPrimary = AndroidColor.parseColor("#C83E2B"),
+        accentSecondary = AndroidColor.parseColor("#C7A24B"),
+        ornamentTint = AndroidColor.parseColor("#D3AF59"),
+        highlightRim = AndroidColor.parseColor("#6692B2E5"),
+        shadowTint = AndroidColor.parseColor("#55101829")
+    ),
+    SOLSTICE_GLASS(
+        id = "solstice",
+        title = "Solstice Prism",
+        tagline = "Frosted Sapphire & Aurora",
+        isDark = true,
+        bezelStart = AndroidColor.parseColor("#64E4F8"),
+        bezelMid = AndroidColor.parseColor("#6C7CFF"),
+        bezelEnd = AndroidColor.parseColor("#F36B9C"),
+        faceStart = AndroidColor.parseColor("#1C223D"),
+        faceEnd = AndroidColor.parseColor("#10152B"),
+        innerBorder = AndroidColor.parseColor("#55AEEBFF"),
+        primaryInk = AndroidColor.parseColor("#F4F9FF"),
+        secondaryInk = AndroidColor.parseColor("#9FB5D6"),
+        accentPrimary = AndroidColor.parseColor("#4CE5FF"),
+        accentSecondary = AndroidColor.parseColor("#FF79A8"),
+        ornamentTint = AndroidColor.parseColor("#88D4F8FF"),
+        highlightRim = AndroidColor.parseColor("#B0FFFFFF"),
+        shadowTint = AndroidColor.parseColor("#77060918")
+    ),
+    BAUHAUS_BRAUN(
+        id = "bauhaus",
+        title = "Bauhaus Atelier",
+        tagline = "Industrial Matte & Signal Orange",
+        isDark = false,
+        bezelStart = AndroidColor.parseColor("#DFDDD6"),
+        bezelMid = AndroidColor.parseColor("#C7C4BA"),
+        bezelEnd = AndroidColor.parseColor("#A5A195"),
+        faceStart = AndroidColor.parseColor("#F5F3EE"),
+        faceEnd = AndroidColor.parseColor("#E9E6DE"),
+        innerBorder = AndroidColor.parseColor("#2B2B29"),
+        primaryInk = AndroidColor.parseColor("#161614"),
+        secondaryInk = AndroidColor.parseColor("#5E5D57"),
+        accentPrimary = AndroidColor.parseColor("#EA4A1F"),
+        accentSecondary = AndroidColor.parseColor("#E4B61A"),
+        ornamentTint = AndroidColor.parseColor("#474642"),
+        highlightRim = AndroidColor.parseColor("#EEFFFFFF"),
+        shadowTint = AndroidColor.parseColor("#44141412")
+    ),
+    BOTANICA_COPPER(
+        id = "botanica",
+        title = "Botanica Copper",
+        tagline = "Forest Enamel & Hammered Copper",
+        isDark = true,
+        bezelStart = AndroidColor.parseColor("#E29A70"),
+        bezelMid = AndroidColor.parseColor("#A8603C"),
+        bezelEnd = AndroidColor.parseColor("#69371E"),
+        faceStart = AndroidColor.parseColor("#14332A"),
+        faceEnd = AndroidColor.parseColor("#0B201A"),
+        innerBorder = AndroidColor.parseColor("#D19568"),
+        primaryInk = AndroidColor.parseColor("#F9EBD0"),
+        secondaryInk = AndroidColor.parseColor("#9FC0B1"),
+        accentPrimary = AndroidColor.parseColor("#E7B454"),
+        accentSecondary = AndroidColor.parseColor("#4FD395"),
+        ornamentTint = AndroidColor.parseColor("#E0A576"),
+        highlightRim = AndroidColor.parseColor("#AAEED0B5"),
+        shadowTint = AndroidColor.parseColor("#8804110D")
+    );
+
+    val family: ThemeFamily
+        get() = if (this == ROYAL_HELM) ThemeFamily.ROYAL_HELM else ThemeFamily.ATELIER_CLASSIC
+
+    companion object {
+        fun fromId(id: String?): WidgetTheme =
+            entries.firstOrNull { it.id == id } ?: ROYAL_HELM
+    }
+}
+
+enum class WidgetSizeClass(val label: String) {
+    MICRO_1X1("1×1 Micro"),
+    PILL_2X1("2×1 Pill"),
+    SQUARE_2X2("2×2 Tile"),
+    WIDE_4X2("4×2 Banner"),
+    STUDIO_4X3("4×3 Studio")
+}
+
+data class SizePreset(
+    val label: String,
+    val cellsLabel: String,
+    val widthDp: Int,
+    val heightDp: Int
+)
+
+val WIDGET_SIZE_PRESETS = listOf(
+    SizePreset("Micro", "1×1", 104, 104),
+    SizePreset("Compact Pill", "2×1", 220, 108),
+    SizePreset("Square Tile", "2×2", 190, 190),
+    SizePreset("Wide Strip", "4×1", 336, 108),
+    SizePreset("Wide Plaque", "4×2", 330, 208),
+    SizePreset("Studio Tall", "4×3", 330, 265)
+)
+
+enum class CountdownFormat(
+    val id: String,
+    val label: String,
+    val shortLabel: String,
+    val description: String,
+    val isSingleUnit: Boolean,
+    val ticksEverySecond: Boolean = false
+) {
+    // Separate / Single-Unit Formats
+    DAYS(
+        id = "days",
+        label = "Days",
+        shortLabel = "Days",
+        description = "Total remaining days only",
+        isSingleUnit = true
+    ),
+    WEEKS(
+        id = "weeks",
+        label = "Weeks",
+        shortLabel = "Weeks",
+        description = "Total remaining weeks only",
+        isSingleUnit = true
+    ),
+    MONTHS(
+        id = "months",
+        label = "Months",
+        shortLabel = "Months",
+        description = "Exact calendar months remaining",
+        isSingleUnit = true
+    ),
+    HOURS(
+        id = "hours",
+        label = "Hours",
+        shortLabel = "Hours",
+        description = "Total remaining hours only",
+        isSingleUnit = true
+    ),
+
+    // Combined Multi-Unit Formats
+    MONTHS_WEEKS_DAYS(
+        id = "m_w_d",
+        label = "Mo • Wk • Day",
+        shortLabel = "M • W • D",
+        description = "Exact calendar months, weeks & days",
+        isSingleUnit = false
+    ),
+    MONTHS_DAYS(
+        id = "m_d",
+        label = "Mo • Day",
+        shortLabel = "M • D",
+        description = "Exact calendar months & remaining days",
+        isSingleUnit = false
+    ),
+    WEEKS_DAYS(
+        id = "w_d",
+        label = "Wk • Day",
+        shortLabel = "W • D",
+        description = "Total weeks & remaining days",
+        isSingleUnit = false
+    ),
+    MONTHS_WEEKS_DAYS_HOURS(
+        id = "m_w_d_h",
+        label = "Mo • Wk • Day • Hr",
+        shortLabel = "M•W•D•H",
+        description = "Months, weeks, days & hours",
+        isSingleUnit = false
+    ),
+    WEEKS_DAYS_HOURS_MINS(
+        id = "w_d_h_m",
+        label = "Wk • Day • Hr • Min",
+        shortLabel = "W•D•H•M",
+        description = "Weeks, days, hours & minutes",
+        isSingleUnit = false
+    ),
+    DAYS_HOURS_MINS_SECS(
+        id = "d_h_m_s",
+        label = "Live D:H:M:S",
+        shortLabel = "D:H:M:S",
+        description = "Live ticking days, hours, mins & secs",
+        isSingleUnit = false,
+        ticksEverySecond = true
+    );
+
+    companion object {
+        fun singleUnitFormats(): List<CountdownFormat> = entries.filter { it.isSingleUnit }
+        fun combinedFormats(): List<CountdownFormat> = entries.filterNot { it.isSingleUnit }
+        fun fromId(id: String?): CountdownFormat =
+            entries.firstOrNull { it.id == id } ?: DAYS
+    }
+}
+
+data class WidgetConfig(
+    val theme: WidgetTheme = WidgetTheme.ROYAL_HELM,
+    val variantIndex: Int = 0,
+    val use24Hour: Boolean = false,
+    val showSeconds: Boolean = false,
+    val showDetailRow: Boolean = true,
+    val cornerRadiusFactor: Float = 0.65f,
+    val surfaceOpacity: Float = 1.0f,
+    val quoteIndex: Int = 0,
+    val countdownTitle: String = "NEET",
+    val countdownTargetDate: String = "2027-05-02",
+    val countdownFormat: CountdownFormat = CountdownFormat.DAYS
+)
+
+data class LiveDeviceSnapshot(
+    val timeMillis: Long,
+    val hour12: Int,
+    val hour24: Int,
+    val minute: Int,
+    val second: Int,
+    val amPm: String,
+    val utcTimeFormatted: String,
+    val dayOfWeekShort: String,
+    val dayOfWeekFull: String,
+    val monthShort: String,
+    val monthFull: String,
+    val dayOfMonth: Int,
+    val year: Int,
+    val dayOfYear: Int,
+    val totalDaysInYear: Int,
+    val weekOfYear: Int,
+    val firstDayOfMonthOffset: Int,
+    val daysInMonth: Int,
+    val dayProgress: Float,
+    val batteryLevel: Int,
+    val isCharging: Boolean,
+    val batteryTempC: Float,
+    val batteryVoltageMv: Int,
+    val batteryHealthLabel: String,
+    val ramUsedGb: Float,
+    val ramTotalGb: Float,
+    val ramPercent: Int,
+    val storageUsedGb: Float,
+    val storageTotalGb: Float,
+    val storageFreeGb: Float,
+    val storagePercent: Int,
+    val uptimeFormatted: String,
+    val quoteText: String,
+    val quoteAuthor: String
+)
+
+fun classifyWidgetSize(widthDp: Int, heightDp: Int): WidgetSizeClass {
+    val ratio = widthDp.toFloat() / heightDp.coerceAtLeast(1).toFloat()
+    return when {
+        widthDp < 145 && heightDp < 145 -> WidgetSizeClass.MICRO_1X1
+        heightDp < 126 && ratio >= 1.45f -> WidgetSizeClass.PILL_2X1
+        heightDp >= 215 && widthDp >= 220 -> WidgetSizeClass.STUDIO_4X3
+        ratio >= 1.38f -> WidgetSizeClass.WIDE_4X2
+        else -> WidgetSizeClass.SQUARE_2X2
+    }
+}

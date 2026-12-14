@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Atelier Widgets</string>
+    <string name="widget_clock_name">Atelier Clock</string>
+    <string name="widget_clock_desc">Sculpted luxury digital, analog, and dual-horizon timepiece that adapts to any widget size.</string>
+    <string name="widget_battery_name">Atelier Battery</string>
+    <string name="widget_battery_desc">Tactile liquid cell, radial gauge, and LED array battery widget with live voltage and temperature.</string>
+    <string name="widget_calendar_name">Atelier Calendar</string>
+    <string name="widget_calendar_desc">Editorial month grid, flip folio, and year-progress calendar plaque with adaptive sizing.</string>
+    <string name="widget_stats_name">Atelier Telemetry</string>
+    <string name="widget_stats_desc">Live RAM, internal storage, and uptime instrument dials with machined hardware styling.</string>
+    <string name="widget_quote_name">Atelier Mantra</string>
+    <string name="widget_quote_desc">Curated design and focus philosophy plaque with tap-to-cycle quote refresh.</string>
+    <string name="widget_cockpit_name">Atelier Cockpit</string>
+    <string name="widget_cockpit_desc">All-in-one sculpted dashboard uniting live time, date, battery cell, and storage telemetry.</string>
+    <string name="widget_countdown_name">Atelier Countdown</string>
+    <string name="widget_countdown_desc">Compact, adjustable event countdown plaque (e.g. NEET) styled in your selected theme.</string>
+    <string name="widget_custom_static_name">Bhagavad Gita 6.5</string>
+    <string name="widget_custom_static_desc">Static signature plaque with pixel-exact artwork that scales cleanly on any home screen.</string>
+    <string name="live_sync_channel_name">Live Widget Sync</string>
+    <string name="live_sync_channel_desc">Silent low-priority status that keeps home screen clock, battery, and telemetry widgets synced second-to-second while screen is on.</string>
+    <string name="live_sync_notif_title">Atelier Live Sync Active</string>
+    <string name="live_sync_notif_body">Clock, battery, and telemetry widgets stay synced in real time.</string>
+    <string name="live_sync_notif_pause">Pause</string>
+</resources>

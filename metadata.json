@@ -1,0 +1,6 @@
+{
+  "name": "Atelier Widgets",
+  "description": "Sculpted luxury home screen widget pack with adaptive layouts and Smart Launcher 6 pinning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
